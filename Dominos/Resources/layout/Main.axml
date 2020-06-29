@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/white">
+    <Toolbar
+        android:background="@android:color/white"
+        android:layout_width="match_parent"
+        android:layout_height="100.0dp"
+        android:id="@+id/TopBar"
+        android:layout_marginBottom="0.0dp">
+        <TextView
+            android:text="TL"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/TopLeft"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp" />
+        <TextView
+            android:text="TM"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/TopMid"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp" />
+        <TextView
+            android:text="TR"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/TopRight"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp" />
+    </Toolbar>
+    <Toolbar
+        android:background="@android:color/white"
+        android:layout_width="match_parent"
+        android:layout_height="100.0dp"
+        android:id="@+id/MidTool"
+        android:layout_marginBottom="0.0dp">
+        <TextView
+            android:text="ML"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="125.0dp"
+            android:id="@+id/MidLeft"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp" />
+        <TextView
+            android:text="MM"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="125.0dp"
+            android:id="@+id/MidMid"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp" />
+        <TextView
+            android:text="MR"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="125.0dp"
+            android:id="@+id/MidRight"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp" />
+    </Toolbar>
+    <Toolbar
+        android:background="@android:color/white"
+        android:layout_width="match_parent"
+        android:layout_height="100.0dp"
+        android:id="@+id/BotTool"
+        android:layout_marginBottom="0.0dp">
+        <TextView
+            android:text="BL"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/BotLeft"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp" />
+        <TextView
+            android:text="BM"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/BotMid"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp" />
+        <TextView
+            android:text="BR"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/BotRight"
+            android:textSize="50dp"
+            android:layout_marginBottom="0.0dp"
+            android:gravity="center_vertical|right" />
+    </Toolbar>
+    <TextView
+        android:text="Your Dominos"
+        android:background="@android:color/darker_gray"
+        android:textAppearance="?android:attr/textAppearanceLarge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/MyDom" />
+    <Toolbar
+        android:background="@android:color/white"
+        android:layout_width="383.0dp"
+        android:layout_height="wrap_content"
+        android:id="@+id/YourDoms">
+        <TextView
+            android:text="1"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom1"
+            android:textSize="25dp" />
+        <TextView
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom2"
+            android:textSize="25dp"
+            android:text="2" />
+        <TextView
+            android:text="3"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom3"
+            android:textSize="25dp" />
+        <TextView
+            android:text="4"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom4"
+            android:textSize="25dp" />
+        <TextView
+            android:text="5"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom5"
+            android:textSize="25dp" />
+        <TextView
+            android:text="6"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom6"
+            android:textSize="25dp" />
+        <TextView
+            android:text="7"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom7"
+            android:textSize="25dp" />
+        <TextView
+            android:text="8"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom8"
+            android:textSize="25dp" />
+        <TextView
+            android:text="9"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom9"
+            android:textSize="25dp" />
+        <TextView
+            android:text="10"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom10"
+            android:textSize="25dp" />
+        <TextView
+            android:text="11"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom11"
+            android:textSize="25dp" />
+        <TextView
+            android:text="12"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom12"
+            android:textSize="25dp" />
+        <TextView
+            android:text="13"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom13"
+            android:textSize="25dp" />
+        <TextView
+            android:text="14"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom14"
+            android:textSize="25dp" />
+    </Toolbar>
+    <android.support.v7.widget.Toolbar
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/toolbar1" />
+    <TextView
+        android:text="Used"
+        android:background="@android:color/darker_gray"
+        android:textAppearance="?android:attr/textAppearanceLarge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/UsedDom" />
+    <TextView
+        android:text="Small Text"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/UsedDoms" />
+</LinearLayout>
