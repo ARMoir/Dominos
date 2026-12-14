@@ -40,8 +40,19 @@ namespace Dominos
 
                 // Fit the actual visible glyph, not the font's much larger ascent/descent.
                 // Center the ink bounds, so even fonts with generous metrics use the cell.
-                float scale = Math.Min(Width * 0.90f / bounds.Width(),
-                                       Height * 0.90f / bounds.Height());
+                // Use a square drawing area for the board, not a square touch target.
+                // A horizontal domino should be the same size as a vertical one rotated.
+                bool boardTile = Id == Resource.Id.MidLeft || Id == Resource.Id.MidMid ||
+                                 Id == Resource.Id.MidRight || Id == Resource.Id.TopMid ||
+                                 Id == Resource.Id.BotMid || Id == Resource.Id.TopLeft ||
+                                 Id == Resource.Id.BotLeft;
+                float tileWidth = Width;
+                float tileHeight = Height;
+                if (boardTile)
+                    tileWidth = tileHeight = Math.Min(Width, Height);
+
+                float scale = Math.Min(tileWidth * 0.90f / bounds.Width(),
+                                       tileHeight * 0.90f / bounds.Height());
                 paint.TextSize *= scale;
                 paint.GetTextBounds(glyph, 0, glyph.Length, bounds);
                 float x = (Width - bounds.Width()) / 2f - bounds.Left;
