@@ -41,3 +41,7 @@ dotnet publish Dominos/Dominos.csproj -c Release -f net10.0-android
 ```
 
 CI test signing may require uninstalling a differently signed APK. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Display and settings
+
+The Used pile starts with large domino glyphs and shrinks to fit as tiles are played, adding rows when needed rather than making the glyphs unreadably small. The overflow menu follows the original Android apps: How to Play, Computer Speed (0.45 / 0.9 / 1.5 seconds), Highlight Computer Moves, About, and Close. Speed and highlight preferences persist locally; speed changes apply to subsequent queued turns. Close uses the normal Android activity lifecycle.

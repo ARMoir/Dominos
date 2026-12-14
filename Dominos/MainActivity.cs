@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Text;
 using Android.Graphics;
+using Android.Views;
 using System.Text.RegularExpressions;
 
 namespace Dominos
@@ -21,7 +22,84 @@ namespace Dominos
         public List<string> Seen = new List<string>();
         public Random rnd = new Random();
         public bool MyTurn = true;
-        private const long ComputerDelayMs = 900;
+        private const int DefaultComputerDelayMs = 900;
+        private int ComputerDelayMs = DefaultComputerDelayMs;
+        private bool showComputerHighlight = true;
+        private TextView lastComputerTile;
+
+        public override bool OnCreateOptionsMenu(IMenu menu)
+        {
+            MenuInflater.Inflate(Resource.Menu.top_menus, menu);
+            return base.OnCreateOptionsMenu(menu);
+        }
+
+        public override bool OnPrepareOptionsMenu(IMenu menu)
+        {
+            menu.FindItem(Resource.Id.SpeedFast)?.SetChecked(ComputerDelayMs == 450);
+            menu.FindItem(Resource.Id.SpeedNormal)?.SetChecked(ComputerDelayMs == DefaultComputerDelayMs);
+            menu.FindItem(Resource.Id.SpeedSlow)?.SetChecked(ComputerDelayMs == 1500);
+            menu.FindItem(Resource.Id.HighlightMoves)?.SetChecked(showComputerHighlight);
+            return base.OnPrepareOptionsMenu(menu);
+        }
+
+        public override bool OnOptionsItemSelected(IMenuItem item)
+        {
+            if (item.ItemId == Resource.Id.About)
+            {
+                var version = PackageManager.GetPackageInfo(PackageName, 0).VersionName;
+                new AlertDialog.Builder(this)
+                    .SetTitle("About Dominos")
+                    .SetMessage(version + "\nCreated by Alex Moir\nAlex@Moir.pw")
+                    .SetPositiveButton("OK", (sender, args) => { })
+                    .Show();
+                return true;
+            }
+            if (item.ItemId == Resource.Id.HowToPlay)
+            {
+                new AlertDialog.Builder(this)
+                    .SetTitle("How to Play")
+                    .SetMessage("Select a domino in your hand, then tap a matching end on the board. "
+                        + "Play both horizontal ends to unlock the top and bottom.\n\n"
+                        + "Score the exposed pips when their total is a multiple of five. "
+                        + "Exposed doubles count twice; unused vertical branches do not score.\n\n"
+                        + "If no tile matches, tap Bone Yard to draw. Pass when it is empty. "
+                        + "Empty your hand to win the round. Two passes end a blocked round; lowest remaining pip count wins. "
+                        + "Round bonuses are rounded to the nearest five. First to 150 wins.")
+                    .SetPositiveButton("OK", (sender, args) => { })
+                    .Show();
+                return true;
+            }
+            if (item.ItemId == Resource.Id.Close)
+            {
+                CancelComputerMove();
+                Finish();
+                return true;
+            }
+            if (item.ItemId == Resource.Id.HighlightMoves)
+            {
+                showComputerHighlight = !showComputerHighlight;
+                GetPreferences(Android.Content.FileCreationMode.Private).Edit()
+                    .PutBoolean("HighlightMoves", showComputerHighlight).Apply();
+                if (lastComputerTile != null)
+                    lastComputerTile.SetBackgroundColor(showComputerHighlight
+                        ? Color.ParseColor("#FFE0D2") : Color.Transparent);
+                item.SetChecked(showComputerHighlight);
+                return true;
+            }
+            if (item.ItemId == Resource.Id.SpeedFast || item.ItemId == Resource.Id.SpeedNormal ||
+                item.ItemId == Resource.Id.SpeedSlow)
+            {
+                ComputerDelayMs = item.ItemId == Resource.Id.SpeedFast ? 450
+                    : item.ItemId == Resource.Id.SpeedSlow ? 1500 : DefaultComputerDelayMs;
+                GetPreferences(Android.Content.FileCreationMode.Private).Edit()
+                    .PutInt("ComputerDelayMs", ComputerDelayMs).Apply();
+                item.SetChecked(true);
+                InvalidateOptionsMenu();
+                return true;
+            }
+            return base.OnOptionsItemSelected(item);
+        }
+
         private Handler computerHandler;
         private Java.Lang.Runnable pendingComputerMove;
         private bool activityPaused = true;
@@ -218,6 +296,11 @@ namespace Dominos
         {
             base.OnCreate(savedInstanceState);
             computerHandler = new Handler(Looper.MainLooper);
+            var preferences = GetPreferences(Android.Content.FileCreationMode.Private);
+            ComputerDelayMs = preferences.GetInt("ComputerDelayMs", DefaultComputerDelayMs);
+            if (ComputerDelayMs != 450 && ComputerDelayMs != 900 && ComputerDelayMs != 1500)
+                ComputerDelayMs = DefaultComputerDelayMs;
+            showComputerHighlight = preferences.GetBoolean("HighlightMoves", true);
 
             // Set our view from the "main" layout resource
             SetContentView(Resource.Layout.main);
@@ -296,7 +379,8 @@ namespace Dominos
             Dom13.SetTextColor(Color.Black);
             Dom14.SetTextColor(Color.Black);
             UsedDoms.SetTextColor(Color.Black);
-            UsedDoms.TextSize = 30;
+            UsedDoms.TextSize = 72;
+            UsedDoms.SetIncludeFontPadding(false);
             TopRight.TextSize = 14;
             BotRight.TextSize = 16;
             MidMid.TextSize = 60;
@@ -341,7 +425,7 @@ namespace Dominos
             int passes = 0;
             string lastAction = "";
             bool computerThinking = false;
-            TextView lastComputerTile = null;
+
 
             void ClearComputerHighlight()
             {
@@ -353,7 +437,7 @@ namespace Dominos
             {
                 ClearComputerHighlight();
                 lastComputerTile = tile;
-                tile.SetBackgroundColor(Color.ParseColor("#FFE0D2"));
+                tile.SetBackgroundColor(showComputerHighlight ? Color.ParseColor("#FFE0D2") : Color.Transparent);
             }
             Button NewGame = FindViewById<Button>(Resource.Id.NewGame);
             Button NextRound = FindViewById<Button>(Resource.Id.NextRound);
@@ -1047,15 +1131,63 @@ namespace Dominos
                 }
             };
 
+            // Keep the original played-tile history, sizing the actual glyph advance
+            // to the available width. Wrap into balanced rows rather than tiny symbols.
+            List<string> seenGlyphs = new List<string>();
+            int lastHistoryWidth = -1;
+            void SizeSeen()
+            {
+                int width = UsedDoms.Width > 0 ? UsedDoms.Width : rootView.Width;
+                if (width <= 0) width = Resources.DisplayMetrics.WidthPixels;
+                lastHistoryWidth = width;
+                float available = Math.Max(1, width - UsedDoms.PaddingLeft - UsedDoms.PaddingRight);
+                if (seenGlyphs.Count == 0)
+                {
+                    UsedDoms.Text = "";
+                    return;
+                }
+
+                float density = Resources.DisplayMetrics.Density;
+                float maxSize = 72 * density;
+                float minSize = 32 * density;
+                float maxAdvance = 1;
+                using (var paint = new Paint(UsedDoms.Paint))
+                {
+                    paint.TextSize = 100;
+                    foreach (string glyph in seenGlyphs)
+                        maxAdvance = Math.Max(maxAdvance, paint.MeasureText(glyph + " "));
+                }
+                int capacity = Math.Max(1, (int)Math.Floor(available * 0.98f * 100 / (minSize * maxAdvance)));
+                int rows = (seenGlyphs.Count + capacity - 1) / capacity;
+                int perRow = (seenGlyphs.Count + rows - 1) / rows;
+                float size = Math.Min(maxSize, available * 0.98f * 100 / (perRow * maxAdvance));
+                UsedDoms.SetTextSize(Android.Util.ComplexUnitType.Px, size);
+
+                var history = new StringBuilder();
+                for (int i = 0; i < seenGlyphs.Count; i++)
+                {
+                    if (i > 0) history.Append(i % perRow == 0 ? "\n" : " ");
+                    history.Append(seenGlyphs[i]);
+                }
+                UsedDoms.Text = history.ToString();
+            }
+
+            UsedDoms.LayoutChange += (sender, args) =>
+            {
+                if (UsedDoms.Width > 0 && UsedDoms.Width != lastHistoryWidth)
+                    SizeSeen();
+            };
+
             Action SetSeen = () =>
             {
                 string[] SeenDoms = Seen.ToArray();
-                UsedDoms.Text = "";
+                seenGlyphs.Clear();
                 for (int i = 0; i < SeenDoms.Length; i++)
                 {
                     Bones(SeenDoms[i]);
-                    UsedDoms.Append(Vert1);
+                    seenGlyphs.Add(Vert1);
                 }
+                SizeSeen();
             };
 
             // Shared placement uses the original four directional branches above.

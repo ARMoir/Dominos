@@ -276,8 +276,10 @@
         android:layout_height="wrap_content"
         android:id="@+id/UsedDom" />
     <TextView android:textColor="@android:color/black"
-        android:text="Small Text"
-        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:text=""
+        android:padding="4dp"
+        android:includeFontPadding="false"
+        android:gravity="start|center_vertical"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/UsedDoms" />

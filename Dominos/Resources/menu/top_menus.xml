@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/HowToPlay" android:title="How to Play" android:showAsAction="never"/>
+    <item android:id="@+id/ComputerSpeed" android:title="Computer Speed" android:showAsAction="never">
+        <menu>
+            <group android:id="@+id/SpeedGroup" android:checkableBehavior="single">
+                <item android:id="@+id/SpeedFast" android:title="Fast (0.45 s)"/>
+                <item android:id="@+id/SpeedNormal" android:title="Normal (0.9 s)" android:checked="true"/>
+                <item android:id="@+id/SpeedSlow" android:title="Slow (1.5 s)"/>
+            </group>
+        </menu>
+    </item>
+    <item android:id="@+id/HighlightMoves" android:title="Highlight Computer Moves" android:checkable="true" android:checked="true" android:showAsAction="never"/>
+    <item android:id="@+id/About" android:title="About" android:showAsAction="never"/>
+    <item android:id="@+id/Close" android:title="Close" android:showAsAction="never"/>
+</menu>
