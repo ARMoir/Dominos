@@ -21,6 +21,55 @@ namespace Dominos
         public List<string> Seen = new List<string>();
         public Random rnd = new Random();
         public bool MyTurn = true;
+        private const long ComputerDelayMs = 900;
+        private Handler computerHandler;
+        private Java.Lang.Runnable pendingComputerMove;
+        private bool activityPaused = true;
+
+        private void CancelComputerMove()
+        {
+            if (pendingComputerMove != null)
+                computerHandler?.RemoveCallbacks(pendingComputerMove);
+            pendingComputerMove = null;
+        }
+
+        private void ScheduleComputerMove(Action move)
+        {
+            CancelComputerMove();
+            pendingComputerMove = new Java.Lang.Runnable(() =>
+            {
+                if (activityPaused || IsFinishing || IsDestroyed) return;
+                pendingComputerMove = null;
+                move();
+            });
+            if (!activityPaused)
+                computerHandler.PostDelayed(pendingComputerMove, ComputerDelayMs);
+        }
+
+        protected override void OnPause()
+        {
+            activityPaused = true;
+            if (pendingComputerMove != null)
+                computerHandler?.RemoveCallbacks(pendingComputerMove);
+            base.OnPause();
+        }
+
+        protected override void OnResume()
+        {
+            base.OnResume();
+            activityPaused = false;
+            if (pendingComputerMove != null)
+            {
+                computerHandler.RemoveCallbacks(pendingComputerMove);
+                computerHandler.PostDelayed(pendingComputerMove, ComputerDelayMs);
+            }
+        }
+
+        protected override void OnDestroy()
+        {
+            CancelComputerMove();
+            base.OnDestroy();
+        }
         public bool Dom1B = false;
         public bool Dom2B = false;
         public bool Dom3B = false;
@@ -168,6 +217,7 @@ namespace Dominos
         protected override void OnCreate(Bundle savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
+            computerHandler = new Handler(Looper.MainLooper);
 
             // Set our view from the "main" layout resource
             SetContentView(Resource.Layout.main);
@@ -290,6 +340,21 @@ namespace Dominos
             bool leftDouble = false, rightDouble = false, topDouble = false, bottomDouble = false;
             int passes = 0;
             string lastAction = "";
+            bool computerThinking = false;
+            TextView lastComputerTile = null;
+
+            void ClearComputerHighlight()
+            {
+                lastComputerTile?.SetBackgroundColor(Color.Transparent);
+                lastComputerTile = null;
+            }
+
+            void HighlightComputerTile(TextView tile)
+            {
+                ClearComputerHighlight();
+                lastComputerTile = tile;
+                tile.SetBackgroundColor(Color.ParseColor("#FFE0D2"));
+            }
             Button NewGame = FindViewById<Button>(Resource.Id.NewGame);
             Button NextRound = FindViewById<Button>(Resource.Id.NextRound);
             TextView Status = FindViewById<TextView>(Resource.Id.GameStatus);
@@ -506,9 +571,9 @@ namespace Dominos
 
             Action SetScoreboard = () =>
             {
-                TopRight.Text = (matchOver ? "Game over" : roundOver ? "Round over" : MyTurn ? "Your turn" : "Comp turn")
+                TopRight.Text = (matchOver ? "Game over" : roundOver ? "Round over" : MyTurn ? "Your turn" : computerThinking ? "Comp thinking..." : "Comp turn")
                     + "\nYou: " + MyScore + "\nComp: " + CompScore;
-                Status.Text = lastAction + "\nComputer: " + ComputerHand.Count + " tiles • First to " + TargetScore;
+                Status.Text = lastAction + (computerThinking ? "\nComputer is thinking..." : "") + "\nComputer: " + ComputerHand.Count + " tiles • First to " + TargetScore;
                 NewGame.Enabled = true;
                 NextRound.Enabled = roundOver && !matchOver;
             };
@@ -1247,17 +1312,43 @@ namespace Dominos
                         if (rank > bestRank) { best = domino; bestDirection = d; bestRank = rank; }
                     }
                 }
+                ClearComputerHighlight();
                 if (best == null)
                     Pass(false);
                 else
                 {
                     Bones(best);
                     bool placed = bestDirection == 0 ? PlaceLeft() : bestDirection == 1 ? PlaceRight() : bestDirection == 2 ? PlaceTop() : PlaceBottom();
-                    if (placed) Played(false, best);
+                    if (placed)
+                    {
+                        Played(false, best);
+                        string[] directions = { "left", "right", "top", "bottom" };
+                        TextView[] endsOnBoard = { MidLeft, MidRight, TopMid, BotMid };
+                        HighlightComputerTile(endsOnBoard[bestDirection]);
+                        int lineBreak = lastAction.IndexOf('\n');
+                        if (lineBreak < 0) lineBreak = lastAction.Length;
+                        lastAction = lastAction.Insert(lineBreak, " on the " + directions[bestDirection]);
+                    }
                     else { lastAction = "Computer placement failed. Start a new game."; roundOver = true; matchOver = true; }
                 }
                 if (drawn > 0) lastAction = "Computer drew " + drawn + ". " + lastAction;
                 MyTurn = !roundOver;
+            }
+
+            void QueueComputerTurn(string previousAction)
+            {
+                MyTurn = false;
+                computerThinking = true;
+                lastAction = previousAction;
+                Refresh();
+                ScheduleComputerMove(() =>
+                {
+                    if (roundOver) return;
+                    computerThinking = false;
+                    ComputerTurn();
+                    lastAction = previousAction + "\n" + lastAction;
+                    Refresh();
+                });
             }
 
             void PlayerMove(Func<bool> place)
@@ -1275,18 +1366,19 @@ namespace Dominos
                     Status.Text = "That domino does not match this end.";
                     return;
                 }
+                ClearComputerHighlight();
                 Played(true, domino);
-                string playerAction = lastAction;
                 if (!roundOver)
-                {
-                    ComputerTurn();
-                    lastAction = playerAction + "\n" + lastAction;
-                }
-                Refresh();
+                    QueueComputerTurn(lastAction);
+                else
+                    Refresh();
             }
 
             void StartRound(bool resetScores)
             {
+                CancelComputerMove();
+                computerThinking = false;
+                ClearComputerHighlight();
                 CheckActive();
                 Seen.Clear();
                 LeftCheck = RightCheck = false;
@@ -1301,9 +1393,12 @@ namespace Dominos
                 MidMid.Text = "";
                 SetInitialGame();
                 lastAction = (MyTurn ? "Computer" : "You") + " opened with " + Seen[0].Replace('|', '-');
+                if (MyTurn) HighlightComputerTile(MidMid);
                 FinishGameIfNeeded();
-                if (!MyTurn && !roundOver) ComputerTurn();
-                Refresh();
+                if (!MyTurn && !roundOver)
+                    QueueComputerTurn(lastAction);
+                else
+                    Refresh();
             }
 
             MidLeft.Click += delegate
@@ -1957,11 +2052,12 @@ namespace Dominos
                 }
                 else
                 {
+                    ClearComputerHighlight();
                     Pass(true);
                     if (!roundOver)
                     {
-                        ComputerTurn();
-                        lastAction = "You passed.\n" + lastAction;
+                        QueueComputerTurn(lastAction);
+                        return;
                     }
                 }
                 Refresh();
