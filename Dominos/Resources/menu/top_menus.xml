@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/HowToPlay" android:title="How to Play" android:showAsAction="never"/>
+    <item android:id="@+id/GameMode" android:title="Game Mode" android:showAsAction="never">
+        <menu>
+            <group android:id="@+id/ModeGroup" android:checkableBehavior="single">
+                <item android:id="@+id/ModeClassic" android:title="Classic" android:checked="true"/>
+                <item android:id="@+id/ModeReverse" android:title="Reverse (avoid points)"/>
+            </group>
+        </menu>
+    </item>
     <item android:id="@+id/ComputerSpeed" android:title="Computer Speed" android:showAsAction="never">
         <menu>
             <group android:id="@+id/SpeedGroup" android:checkableBehavior="single">

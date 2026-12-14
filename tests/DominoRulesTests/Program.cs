@@ -36,14 +36,24 @@ for (int width = 100; width <= 1000; width += 25)
     }
 }
 
+Check(DominoRules.MatchWinner(149, 145, 150, false) == -1 && DominoRules.MatchWinner(149,145,150,true) == -1, "no early winner");
+Check(DominoRules.MatchWinner(150, 145, 150, false) == 0 && DominoRules.MatchWinner(145,155,150,false) == 1, "classic winners");
+Check(DominoRules.MatchWinner(150, 145, 150, true) == 1 && DominoRules.MatchWinner(145,155,150,true) == 0, "reverse losers");
+Check(DominoRules.MoveRank(5,"6|6",false) > DominoRules.MoveRank(0,"0|0",false), "classic prefers points");
+Check(DominoRules.MoveRank(0,"0|0",true) > DominoRules.MoveRank(5,"6|6",true), "reverse avoids points");
+Check(DominoRules.MoveRank(5,"6|6",true) > DominoRules.MoveRank(10,"0|0",true), "reverse minimizes forced points");
+Check(DominoRules.RoundPointsToPlayer(true,false) && !DominoRules.RoundPointsToPlayer(false,false), "classic round bonus");
+Check(!DominoRules.RoundPointsToPlayer(true,true) && DominoRules.RoundPointsToPlayer(false,true), "reverse round penalty");
 // Simulate complete rounds using the production scoring/orientation helpers.
 // This is a headless model, not an Android instrumentation test.
 var random = new Random(20261214);
 var tiles = new List<string>();
 for (int a = 0; a <= 6; a++) for (int b = 0; b <= a; b++) tiles.Add($"{a}|{b}");
 int blockedRounds = 0, emptyRounds = 0, totalMoves = 0;
-for (int game = 0; game < 1000; game++)
+for (int game = 0; game < 2000; game++)
 {
+    bool reverse = game >= 1000;
+    if (game == 1000) random = new Random(20261214);
     List<string>[] hands;
     List<string> yard, used, seen;
     string opening;
@@ -83,7 +93,7 @@ for (int game = 0; game < 1000; game++)
                 nd[d] = tile[0] == tile[2];
                 np[d] = true;
                 int points = DominoRules.ScoreEnds(next[0],next[1],next[2],next[3],nd[0],nd[1],nd[2],nd[3],np[2],np[3],np[0],np[1]);
-                moves.Add((tile,d,points,points*100+DominoRules.PipCount(new[]{tile})));
+                moves.Add((tile,d,points,DominoRules.MoveRank(points,tile,reverse)));
             }
             return moves;
         }
@@ -98,6 +108,7 @@ for (int game = 0; game < 1000; game++)
         else
         {
             var move = turn == 1 ? legal.OrderByDescending(x => x.rank).First() : legal[random.Next(legal.Count)];
+            if (turn == 1 && reverse) Check(move.points == legal.Min(x => x.points), "reverse computer minimizes points");
             Check(move.direction < limit && DominoRules.Matches(move.tile, ends[move.direction]), "legal move");
             ends[move.direction] = DominoRules.OtherEnd(move.tile, ends[move.direction]);
             played[move.direction] = true;
@@ -118,4 +129,4 @@ for (int game = 0; game < 1000; game++)
     Check(!DominoRules.ValidTileState(used.Concat(new[]{used[0]}), hands[0], hands[1], seen), "reject duplicate snapshot");
 }
 Check(blockedRounds > 0 && emptyRounds > 0, "both round endings covered");
-Console.WriteLine($"1000 simulated rounds: {emptyRounds} empty, {blockedRounds} blocked, {totalMoves} moves.");
+Console.WriteLine($"2000 simulated rounds (1000 per mode): {emptyRounds} empty, {blockedRounds} blocked, {totalMoves} moves.");

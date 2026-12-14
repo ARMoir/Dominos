@@ -49,3 +49,7 @@ The Used pile starts with large domino glyphs and shrinks to fit as tiles are pl
 ## Reliability
 
 Empty board ends show the matching pip value and locked branches are labeled. Invalid placement preserves selection. New Game confirms before abandoning a match. Android saved instance state restores the existing hands, played tiles, board, scores, selected tile and pending computer turn on activity recreation (not a permanent save after explicit Close). Used-pile sizing is monotonic at a fixed screen width. CI runs the original scoring tests and 1,000 seeded headless rounds using the production rule helpers; Android lifecycle and touch rendering still require device testing.
+
+## Game modes
+
+Open the three-dot menu → Game Mode. Classic is the default: first to 150 wins. Reverse uses the same legal plays, opening double, exposed-pip calculation and draw/pass rules, but points are penalties and the first player to reach or exceed 150 loses immediately. The computer prefers the lowest-scoring legal move (then sheds higher-pip tiles). The round bonus is charged to the round loser instead of awarded to the winner, so emptying your hand is still beneficial. Switching modes starts a new match after confirmation; the mode is saved in preferences and in the Android saved-instance-state bundle. CI runs 1,000 simulated rounds per mode.

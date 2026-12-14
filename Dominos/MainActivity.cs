@@ -26,6 +26,8 @@ namespace Dominos
         private int ComputerDelayMs = DefaultComputerDelayMs;
         private bool showComputerHighlight = true;
         private TextView lastComputerTile;
+        private bool reverseScoring;
+        private Action<bool> changeGameMode;
 
         public override bool OnCreateOptionsMenu(IMenu menu)
         {
@@ -39,11 +41,19 @@ namespace Dominos
             menu.FindItem(Resource.Id.SpeedNormal)?.SetChecked(ComputerDelayMs == DefaultComputerDelayMs);
             menu.FindItem(Resource.Id.SpeedSlow)?.SetChecked(ComputerDelayMs == 1500);
             menu.FindItem(Resource.Id.HighlightMoves)?.SetChecked(showComputerHighlight);
+            menu.FindItem(Resource.Id.ModeClassic)?.SetChecked(!reverseScoring);
+            menu.FindItem(Resource.Id.ModeReverse)?.SetChecked(reverseScoring);
             return base.OnPrepareOptionsMenu(menu);
         }
 
         public override bool OnOptionsItemSelected(IMenuItem item)
         {
+            if (item.ItemId == Resource.Id.ModeClassic || item.ItemId == Resource.Id.ModeReverse)
+            {
+                bool reverse = item.ItemId == Resource.Id.ModeReverse;
+                if (reverse != reverseScoring) changeGameMode?.Invoke(reverse);
+                return true;
+            }
             if (item.ItemId == Resource.Id.About)
             {
                 var version = PackageManager.GetPackageInfo(PackageName, 0).VersionName;
@@ -64,7 +74,9 @@ namespace Dominos
                         + "Exposed doubles count twice, including the opening double until both horizontal sides are covered. Unused vertical branches do not score.\n\n"
                         + "If no tile matches, tap Bone Yard to draw. Pass when it is empty. "
                         + "Empty your hand to win the round. Two passes end a blocked round; lowest remaining pip count wins. "
-                        + "Round bonuses are rounded to the nearest five. First to 150 wins.")
+                        + (reverseScoring
+                            ? "Reverse: avoid scoring points. The round loser receives the usual rounded round bonus as a penalty. First to 150 loses."
+                            : "Round bonuses are rounded to the nearest five. First to 150 wins."))
                     .SetPositiveButton("OK", (sender, args) => { })
                     .Show();
                 return true;
@@ -308,6 +320,7 @@ namespace Dominos
             if (ComputerDelayMs != 450 && ComputerDelayMs != 900 && ComputerDelayMs != 1500)
                 ComputerDelayMs = DefaultComputerDelayMs;
             showComputerHighlight = preferences.GetBoolean("HighlightMoves", true);
+            reverseScoring = preferences.GetBoolean("ReverseScoring", false);
 
             // Set our view from the "main" layout resource
             SetContentView(Resource.Layout.main);
@@ -671,7 +684,7 @@ namespace Dominos
             {
                 TopRight.Text = (matchOver ? "Game over" : roundOver ? "Round over" : MyTurn ? "Your turn" : computerThinking ? "Comp thinking..." : "Comp turn")
                     + "\nYou: " + MyScore + "\nComp: " + CompScore;
-                Status.Text = lastAction + (computerThinking ? "\nComputer is thinking..." : "") + "\nComputer: " + ComputerHand.Count + " tiles • First to " + TargetScore;
+                Status.Text = lastAction + (computerThinking ? "\nComputer is thinking..." : "") + "\nComputer: " + ComputerHand.Count + " tiles • " + (reverseScoring ? "Reverse: first to " + TargetScore + " loses" : "Classic: first to " + TargetScore + " wins");
                 NewGame.Enabled = true;
                 NextRound.Enabled = roundOver && !matchOver;
             };
@@ -1428,10 +1441,11 @@ namespace Dominos
 
             void FinishGameIfNeeded()
             {
-                if (MyScore < TargetScore && CompScore < TargetScore) return;
+                int winner = DominoRules.MatchWinner(MyScore, CompScore, TargetScore, reverseScoring);
+                if (winner < 0) return;
                 matchOver = true;
                 roundOver = true;
-                lastAction += MyScore >= TargetScore ? "\nYou win the game!" : "\nComputer wins the game.";
+                lastAction += winner == 0 ? "\nYou win the game!" : "\nComputer wins the game.";
             }
 
             void FinishRound(bool blocked)
@@ -1442,14 +1456,14 @@ namespace Dominos
                 if (MyHand.Count == 0 || (blocked && mine < theirs))
                 {
                     int bonus = DominoRules.RoundBonus(blocked ? theirs - mine : theirs);
-                    Award(true, bonus);
-                    lastAction += "\nYou win the round (+" + bonus + ").";
+                    Award(DominoRules.RoundPointsToPlayer(true, reverseScoring), bonus);
+                    lastAction += reverseScoring ? "\nYou win the round (Computer +" + bonus + " penalty)." : "\nYou win the round (+" + bonus + ").";
                 }
                 else if (ComputerHand.Count == 0 || (blocked && theirs < mine))
                 {
                     int bonus = DominoRules.RoundBonus(blocked ? mine - theirs : mine);
-                    Award(false, bonus);
-                    lastAction += "\nComputer wins the round (+" + bonus + ").";
+                    Award(DominoRules.RoundPointsToPlayer(false, reverseScoring), bonus);
+                    lastAction += reverseScoring ? "\nComputer wins the round (You +" + bonus + " penalty)." : "\nComputer wins the round (+" + bonus + ").";
                 }
                 else lastAction += "\nRound tied.";
                 FinishGameIfNeeded();
@@ -1465,7 +1479,11 @@ namespace Dominos
                     leftDouble, rightDouble, topDouble, bottomDouble, topPlayed, bottomPlayed, LeftCheck, RightCheck);
                 Award(player, points);
                 lastAction = (player ? "You played " : "Computer played ") + domino.Replace('|', '-') + " (+" + points + ", ends " + exposed + ")";
-                if (MyHand.Count == 0 || ComputerHand.Count == 0) FinishRound(false);
+                // In Reverse, crossing the losing threshold ends the match immediately,
+                // even when the scoring tile also empties a hand.
+                if (reverseScoring && DominoRules.MatchWinner(MyScore, CompScore, TargetScore, true) >= 0)
+                    FinishGameIfNeeded();
+                else if (MyHand.Count == 0 || ComputerHand.Count == 0) FinishRound(false);
                 else FinishGameIfNeeded();
             }
 
@@ -1486,7 +1504,7 @@ namespace Dominos
             }
 
             // Computer uses only its own hand and the exposed board. First legal move,
-            // preferring an immediate All Fives score and then shedding higher pips.
+            // preferring an immediate All Fives score (or avoiding points in Reverse), then shedding higher pips.
             void ComputerTurn()
             {
                 if (roundOver) return;
@@ -1498,7 +1516,7 @@ namespace Dominos
                     drawn++;
                 }
                 string best = null;
-                int bestDirection = -1, bestRank = -1;
+                int bestDirection = -1, bestRank = int.MinValue;
                 int[] ends = { Left, Right, Top, Bot };
                 bool[] doubles = { leftDouble, rightDouble, topDouble, bottomDouble };
                 for (int d = 0; d < (LeftCheck && RightCheck ? 4 : 2); d++)
@@ -1513,7 +1531,7 @@ namespace Dominos
                         int points = DominoRules.ScoreEnds(next[0], next[1], next[2], next[3],
                             nextDouble[0], nextDouble[1], nextDouble[2], nextDouble[3], topPlayed || d == 2, bottomPlayed || d == 3,
                             LeftCheck || d == 0, RightCheck || d == 1);
-                        int rank = points * 100 + domino[0] - '0' + domino[2] - '0';
+                        int rank = DominoRules.MoveRank(points, domino, reverseScoring);
                         if (rank > bestRank) { best = domino; bestDirection = d; bestRank = rank; }
                     }
                 }
@@ -2270,6 +2288,28 @@ namespace Dominos
                 Refresh();
             };
 
+            changeGameMode = reverse =>
+            {
+                void ApplyMode()
+                {
+                    reverseScoring = reverse;
+                    preferences.Edit().PutBoolean("ReverseScoring", reverseScoring).Apply();
+                    Title = reverseScoring ? "Dominos - Reverse" : "Dominos";
+                    InvalidateOptionsMenu();
+                    StartRound(true);
+                }
+
+                if (matchOver) ApplyMode();
+                else
+                    new AlertDialog.Builder(this)
+                        .SetTitle(reverse ? "Reverse Mode" : "Classic Mode")
+                        .SetMessage("Start a new match and reset both scores? " +
+                            (reverse ? "First to 150 loses." : "First to 150 wins."))
+                        .SetPositiveButton("New Game", (sender, args) => ApplyMode())
+                        .SetNegativeButton("Cancel", (sender, args) => { InvalidateOptionsMenu(); })
+                        .Show();
+            };
+
             NewGame.Click += delegate
             {
                 if (matchOver) StartRound(true);
@@ -2287,6 +2327,7 @@ namespace Dominos
             saveGameState = state =>
             {
                 state.PutInt("GameStateVersion", 1);
+                state.PutBoolean("ReverseScoring", reverseScoring);
                 state.PutStringArray("Used", Used.ToArray());
                 state.PutStringArray("MyHand", MyHand.ToArray());
                 state.PutStringArray("ComputerHand", ComputerHand.ToArray());
@@ -2321,6 +2362,8 @@ namespace Dominos
                     !DominoRules.ValidTileState(used, mine, theirs, seen))
                     return false;
 
+                reverseScoring = state.GetBoolean("ReverseScoring", false);
+                Title = reverseScoring ? "Dominos - Reverse" : "Dominos";
                 Used.AddRange(used);
                 MyHand.AddRange(mine);
                 ComputerHand.AddRange(theirs);
@@ -2351,6 +2394,7 @@ namespace Dominos
             foreach (var tile in handViews) tile.SaveEnabled = false;
             foreach (var view in new View[] { TopRight, BotRight, Status, UsedDoms, NewGame, NextRound })
                 view.SaveEnabled = false;
+            Title = reverseScoring ? "Dominos - Reverse" : "Dominos";
             if (!RestoreGame(savedInstanceState)) StartRound(true);
         }
 

@@ -63,6 +63,25 @@ namespace Dominos
             return accounted.SetEquals(dealt) && accounted.Count >= 14;
         }
 
+        // Keep Classic's move order exactly as before. In Reverse, points are bad.
+        public static int MoveRank(int points, string tile, bool reverse)
+        {
+            return (reverse ? -points : points) * 100 + tile[0] - '0' + tile[2] - '0';
+        }
+
+        // -1 = match continues; 0 = player wins; 1 = computer wins.
+        public static int MatchWinner(int playerScore, int computerScore, int target, bool reverse)
+        {
+            if (playerScore >= target) return reverse ? 1 : 0;
+            if (computerScore >= target) return reverse ? 0 : 1;
+            return -1;
+        }
+
+        public static bool RoundPointsToPlayer(bool playerWonRound, bool reverse)
+        {
+            return reverse ? !playerWonRound : playerWonRound;
+        }
+
         public static int PipCount(IEnumerable<string> hand)
         {
             int pips = 0;
