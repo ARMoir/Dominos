@@ -1,4 +1,4 @@
-﻿using Android.App;
+using Android.App;
 using Android.Widget;
 using Android.OS;
 using System;
@@ -11,158 +11,158 @@ using System.Text.RegularExpressions;
 namespace Dominos
 {
 
-    [Activity(Label = "Dominos", MainLauncher = true)]
+    [Activity(Label = "Dominos", MainLauncher = true, Exported = true, Icon = "@mipmap/ic_launcher", ConfigurationChanges = Android.Content.PM.ConfigChanges.Orientation | Android.Content.PM.ConfigChanges.ScreenSize)]
     public class MainActivity : Activity
     {
 
-        public static List<string> Used = new List<string>();
-        public static List<string> MyHand = new List<string>();
-        public static List<string> ComputerHand = new List<string>();
-        public static List<string> Seen = new List<string>();
-        public static Random rnd = new Random();
-        public static bool MyTurn = true;
-        public static bool Dom1B = false;
-        public static bool Dom2B = false;
-        public static bool Dom3B = false;
-        public static bool Dom4B = false;
-        public static bool Dom5B = false;
-        public static bool Dom6B = false;
-        public static bool Dom7B = false;
-        public static bool Dom8B = false;
-        public static bool Dom9B = false;
-        public static bool Dom10B = false;
-        public static bool Dom11B = false;
-        public static bool Dom12B = false;
-        public static bool Dom13B = false;
-        public static bool Dom14B = false;
-        public static bool DoubleCheck = false;
-        public static bool Change = false;
-        public static bool LeftCheck = false;
-        public static bool RightCheck= false;
-        public static int MyScore = 0;
-        public static int CompScore = 0;
-        public static string Vert1 = "";
-        public static string Vert2 = "";
-        public static string Horiz1 = "";
-        public static string Horiz2 = "";
-        public static string DomCUR = "";
-        public static int Left;
-        public static int Right;
-        public static int Top;
-        public static int Bot;
-        public static int V1T;
-        public static int V1B;
-        public static int V2T;
-        public static int V2B;
-        public static int H1R;
-        public static int H1L;
-        public static int H2R;
-        public static int H2L;
+        public List<string> Used = new List<string>();
+        public List<string> MyHand = new List<string>();
+        public List<string> ComputerHand = new List<string>();
+        public List<string> Seen = new List<string>();
+        public Random rnd = new Random();
+        public bool MyTurn = true;
+        public bool Dom1B = false;
+        public bool Dom2B = false;
+        public bool Dom3B = false;
+        public bool Dom4B = false;
+        public bool Dom5B = false;
+        public bool Dom6B = false;
+        public bool Dom7B = false;
+        public bool Dom8B = false;
+        public bool Dom9B = false;
+        public bool Dom10B = false;
+        public bool Dom11B = false;
+        public bool Dom12B = false;
+        public bool Dom13B = false;
+        public bool Dom14B = false;
+        public bool DoubleCheck = false;
+        public bool Change = false;
+        public bool LeftCheck = false;
+        public bool RightCheck= false;
+        public int MyScore = 0;
+        public int CompScore = 0;
+        public string Vert1 = "";
+        public string Vert2 = "";
+        public string Horiz1 = "";
+        public string Horiz2 = "";
+        public string DomCUR = "";
+        public int Left;
+        public int Right;
+        public int Top;
+        public int Bot;
+        public int V1T;
+        public int V1B;
+        public int V2T;
+        public int V2B;
+        public int H1R;
+        public int H1L;
+        public int H2R;
+        public int H2L;
 
         //Define Domino Tile Horizontal
-        public static string HL0R0 = "\U0001F031";
-        public static string HL0R1 = "\U0001F032";
-        public static string HL0R2 = "\U0001F033";
-        public static string HL0R3 = "\U0001F034";
-        public static string HL0R4 = "\U0001F035";
-        public static string HL0R5 = "\U0001F036";
-        public static string HL0R6 = "\U0001F037";
-        public static string HL1R0 = "\U0001F038";
-        public static string HL1R1 = "\U0001F039";
-        public static string HL1R2 = "\U0001F03A";
-        public static string HL1R3 = "\U0001F03B";
-        public static string HL1R4 = "\U0001F03C";
-        public static string HL1R5 = "\U0001F03D";
-        public static string HL1R6 = "\U0001F03E";
-        public static string HL2R0 = "\U0001F03F";
-        public static string HL2R1 = "\U0001F040";
-        public static string HL2R2 = "\U0001F041";
-        public static string HL2R3 = "\U0001F042";
-        public static string HL2R4 = "\U0001F043";
-        public static string HL2R5 = "\U0001F044";
-        public static string HL2R6 = "\U0001F045";
-        public static string HL3R0 = "\U0001F046";
-        public static string HL3R1 = "\U0001F047";
-        public static string HL3R2 = "\U0001F048";
-        public static string HL3R3 = "\U0001F049";
-        public static string HL3R4 = "\U0001F04A";
-        public static string HL3R5 = "\U0001F04B";
-        public static string HL3R6 = "\U0001F04C";
-        public static string HL4R0 = "\U0001F04D";
-        public static string HL4R1 = "\U0001F04E";
-        public static string HL4R2 = "\U0001F04F";
-        public static string HL4R3 = "\U0001F050";
-        public static string HL4R4 = "\U0001F051";
-        public static string HL4R5 = "\U0001F052";
-        public static string HL4R6 = "\U0001F053";
-        public static string HL5R0 = "\U0001F054";
-        public static string HL5R1 = "\U0001F055";
-        public static string HL5R2 = "\U0001F056";
-        public static string HL5R3 = "\U0001F057";
-        public static string HL5R4 = "\U0001F058";
-        public static string HL5R5 = "\U0001F059";
-        public static string HL5R6 = "\U0001F05A";
-        public static string HL6R0 = "\U0001F05B";
-        public static string HL6R1 = "\U0001F05C";
-        public static string HL6R2 = "\U0001F05D";
-        public static string HL6R3 = "\U0001F05E";
-        public static string HL6R4 = "\U0001F05F";
-        public static string HL6R5 = "\U0001F060";
-        public static string HL6R6 = "\U0001F061";
+        public string HL0R0 = "\U0001F031";
+        public string HL0R1 = "\U0001F032";
+        public string HL0R2 = "\U0001F033";
+        public string HL0R3 = "\U0001F034";
+        public string HL0R4 = "\U0001F035";
+        public string HL0R5 = "\U0001F036";
+        public string HL0R6 = "\U0001F037";
+        public string HL1R0 = "\U0001F038";
+        public string HL1R1 = "\U0001F039";
+        public string HL1R2 = "\U0001F03A";
+        public string HL1R3 = "\U0001F03B";
+        public string HL1R4 = "\U0001F03C";
+        public string HL1R5 = "\U0001F03D";
+        public string HL1R6 = "\U0001F03E";
+        public string HL2R0 = "\U0001F03F";
+        public string HL2R1 = "\U0001F040";
+        public string HL2R2 = "\U0001F041";
+        public string HL2R3 = "\U0001F042";
+        public string HL2R4 = "\U0001F043";
+        public string HL2R5 = "\U0001F044";
+        public string HL2R6 = "\U0001F045";
+        public string HL3R0 = "\U0001F046";
+        public string HL3R1 = "\U0001F047";
+        public string HL3R2 = "\U0001F048";
+        public string HL3R3 = "\U0001F049";
+        public string HL3R4 = "\U0001F04A";
+        public string HL3R5 = "\U0001F04B";
+        public string HL3R6 = "\U0001F04C";
+        public string HL4R0 = "\U0001F04D";
+        public string HL4R1 = "\U0001F04E";
+        public string HL4R2 = "\U0001F04F";
+        public string HL4R3 = "\U0001F050";
+        public string HL4R4 = "\U0001F051";
+        public string HL4R5 = "\U0001F052";
+        public string HL4R6 = "\U0001F053";
+        public string HL5R0 = "\U0001F054";
+        public string HL5R1 = "\U0001F055";
+        public string HL5R2 = "\U0001F056";
+        public string HL5R3 = "\U0001F057";
+        public string HL5R4 = "\U0001F058";
+        public string HL5R5 = "\U0001F059";
+        public string HL5R6 = "\U0001F05A";
+        public string HL6R0 = "\U0001F05B";
+        public string HL6R1 = "\U0001F05C";
+        public string HL6R2 = "\U0001F05D";
+        public string HL6R3 = "\U0001F05E";
+        public string HL6R4 = "\U0001F05F";
+        public string HL6R5 = "\U0001F060";
+        public string HL6R6 = "\U0001F061";
 
         //Define Domino Tile Vertical
-        public static string VBACK = "\U0001F062";
-        public static string VT0B0 = "\U0001F063";
-        public static string VT0B1 = "\U0001F064";
-        public static string VT0B2 = "\U0001F065";
-        public static string VT0B3 = "\U0001F066";
-        public static string VT0B4 = "\U0001F067";
-        public static string VT0B5 = "\U0001F068";
-        public static string VT0B6 = "\U0001F069";
-        public static string VT1B0 = "\U0001F06A";
-        public static string VT1B1 = "\U0001F06B";
-        public static string VT1B2 = "\U0001F06C";
-        public static string VT1B3 = "\U0001F06D";
-        public static string VT1B4 = "\U0001F06E";
-        public static string VT1B5 = "\U0001F06F";
-        public static string VT1B6 = "\U0001F070";
-        public static string VT2B0 = "\U0001F071";
-        public static string VT2B1 = "\U0001F072";
-        public static string VT2B2 = "\U0001F073";
-        public static string VT2B3 = "\U0001F074";
-        public static string VT2B4 = "\U0001F075";
-        public static string VT2B5 = "\U0001F076";
-        public static string VT2B6 = "\U0001F077";
-        public static string VT3B0 = "\U0001F078";
-        public static string VT3B1 = "\U0001F079";
-        public static string VT3B2 = "\U0001F07A";
-        public static string VT3B3 = "\U0001F07B";
-        public static string VT3B4 = "\U0001F07C";
-        public static string VT3B5 = "\U0001F07D";
-        public static string VT3B6 = "\U0001F07E";
-        public static string VT4B0 = "\U0001F07F";
-        public static string VT4B1 = "\U0001F080";
-        public static string VT4B2 = "\U0001F081";
-        public static string VT4B3 = "\U0001F082";
-        public static string VT4B4 = "\U0001F083";
-        public static string VT4B5 = "\U0001F083";
-        public static string VT4B6 = "\U0001F085";
-        public static string VT5B0 = "\U0001F086";
-        public static string VT5B1 = "\U0001F087";
-        public static string VT5B2 = "\U0001F088";
-        public static string VT5B3 = "\U0001F089";
-        public static string VT5B4 = "\U0001F08A";
-        public static string VT5B5 = "\U0001F08B";
-        public static string VT5B6 = "\U0001F08C";
-        public static string VT6B0 = "\U0001F08D";
-        public static string VT6B1 = "\U0001F08E";
-        public static string VT6B2 = "\U0001F08F";
-        public static string VT6B3 = "\U0001F090";
-        public static string VT6B4 = "\U0001F091";
-        public static string VT6B5 = "\U0001F092";
-        public static string VT6B6 = "\U0001F093";
+        public string VBACK = "\U0001F062";
+        public string VT0B0 = "\U0001F063";
+        public string VT0B1 = "\U0001F064";
+        public string VT0B2 = "\U0001F065";
+        public string VT0B3 = "\U0001F066";
+        public string VT0B4 = "\U0001F067";
+        public string VT0B5 = "\U0001F068";
+        public string VT0B6 = "\U0001F069";
+        public string VT1B0 = "\U0001F06A";
+        public string VT1B1 = "\U0001F06B";
+        public string VT1B2 = "\U0001F06C";
+        public string VT1B3 = "\U0001F06D";
+        public string VT1B4 = "\U0001F06E";
+        public string VT1B5 = "\U0001F06F";
+        public string VT1B6 = "\U0001F070";
+        public string VT2B0 = "\U0001F071";
+        public string VT2B1 = "\U0001F072";
+        public string VT2B2 = "\U0001F073";
+        public string VT2B3 = "\U0001F074";
+        public string VT2B4 = "\U0001F075";
+        public string VT2B5 = "\U0001F076";
+        public string VT2B6 = "\U0001F077";
+        public string VT3B0 = "\U0001F078";
+        public string VT3B1 = "\U0001F079";
+        public string VT3B2 = "\U0001F07A";
+        public string VT3B3 = "\U0001F07B";
+        public string VT3B4 = "\U0001F07C";
+        public string VT3B5 = "\U0001F07D";
+        public string VT3B6 = "\U0001F07E";
+        public string VT4B0 = "\U0001F07F";
+        public string VT4B1 = "\U0001F080";
+        public string VT4B2 = "\U0001F081";
+        public string VT4B3 = "\U0001F082";
+        public string VT4B4 = "\U0001F083";
+        public string VT4B5 = "\U0001F084";
+        public string VT4B6 = "\U0001F085";
+        public string VT5B0 = "\U0001F086";
+        public string VT5B1 = "\U0001F087";
+        public string VT5B2 = "\U0001F088";
+        public string VT5B3 = "\U0001F089";
+        public string VT5B4 = "\U0001F08A";
+        public string VT5B5 = "\U0001F08B";
+        public string VT5B6 = "\U0001F08C";
+        public string VT6B0 = "\U0001F08D";
+        public string VT6B1 = "\U0001F08E";
+        public string VT6B2 = "\U0001F08F";
+        public string VT6B3 = "\U0001F090";
+        public string VT6B4 = "\U0001F091";
+        public string VT6B5 = "\U0001F092";
+        public string VT6B6 = "\U0001F093";
 
-        public static string Back = "\U000025AF";
+        public string Back = "\U000025AF";
 
 
         protected override void OnCreate(Bundle savedInstanceState)
@@ -170,7 +170,7 @@ namespace Dominos
             base.OnCreate(savedInstanceState);
 
             // Set our view from the "main" layout resource
-            SetContentView(Resource.Layout.Main);
+            SetContentView(Resource.Layout.main);
             TextView TopLeft = FindViewById<TextView>(Resource.Id.TopLeft);
             TextView TopMid = FindViewById<TextView>(Resource.Id.TopMid);
             TextView TopRight = FindViewById<TextView>(Resource.Id.TopRight);
@@ -196,17 +196,16 @@ namespace Dominos
             TextView Dom12 = FindViewById<TextView>(Resource.Id.Dom12);
             TextView Dom13 = FindViewById<TextView>(Resource.Id.Dom13);
             TextView Dom14 = FindViewById<TextView>(Resource.Id.Dom14);
-            Android.Graphics.Typeface Font = Android.Graphics.Typeface.CreateFromAsset(Assets, "Code200365k.ttf");
-            MyDom.Typeface = Font;
+            Android.Graphics.Typeface Font = Android.Graphics.Typeface.CreateFromAsset(Assets, "NotoSansSymbols2-Regular.ttf");
+            // Keep labels in the normal UI font; the domino font is for symbols.
+            MyDom.SetTextColor(Color.ParseColor("#D7E5ED"));
             TopLeft.Typeface = Font;
             TopMid.Typeface = Font;
-            TopRight.Typeface = Font;
             MidLeft.Typeface = Font;
             MidMid.Typeface = Font;
             MidRight.Typeface = Font;
             BotLeft.Typeface = Font;
             BotMid.Typeface = Font;
-            BotRight.Typeface = Font;
             Dom1.Typeface = Font;
             Dom2.Typeface = Font;
             Dom3.Typeface = Font;
@@ -222,34 +221,34 @@ namespace Dominos
             Dom13.Typeface = Font;
             Dom14.Typeface = Font;
             UsedDoms.Typeface = Font;
-            MyDom.SetTextColor(Color.Black);
-            TopLeft.SetTextColor(Color.White);
-            TopMid.SetTextColor(Color.Black);
-            TopRight.SetTextColor(Color.Black);
-            MidLeft.SetTextColor(Color.Black);
-            MidMid.SetTextColor(Color.Black);
-            MidRight.SetTextColor(Color.Black);
-            BotLeft.SetTextColor(Color.White);
-            BotMid.SetTextColor(Color.Black);
-            BotRight.SetTextColor(Color.Black);
-            Dom1.SetTextColor(Color.Black);
-            Dom2.SetTextColor(Color.Black);
-            Dom3.SetTextColor(Color.Black);
-            Dom4.SetTextColor(Color.Black);
-            Dom5.SetTextColor(Color.Black);
-            Dom6.SetTextColor(Color.Black);
-            Dom7.SetTextColor(Color.Black);
-            Dom8.SetTextColor(Color.Black);
-            Dom9.SetTextColor(Color.Black);
-            Dom10.SetTextColor(Color.Black);
-            Dom11.SetTextColor(Color.Black);
-            Dom12.SetTextColor(Color.Black);
-            Dom13.SetTextColor(Color.Black);
-            Dom14.SetTextColor(Color.Black);
-            UsedDoms.SetTextColor(Color.Black);
+            MyDom.SetTextColor(Color.ParseColor("#E9D3A9"));
+            TopLeft.SetTextColor(Color.ParseColor("#16232E"));
+            TopMid.SetTextColor(Color.ParseColor("#E9D3A9"));
+            TopRight.SetTextColor(Color.ParseColor("#E9D3A9"));
+            MidLeft.SetTextColor(Color.ParseColor("#E9D3A9"));
+            MidMid.SetTextColor(Color.ParseColor("#E9D3A9"));
+            MidRight.SetTextColor(Color.ParseColor("#E9D3A9"));
+            BotLeft.SetTextColor(Color.ParseColor("#16232E"));
+            BotMid.SetTextColor(Color.ParseColor("#E9D3A9"));
+            BotRight.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
+            Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
+            UsedDoms.SetTextColor(Color.ParseColor("#E9D3A9"));
             UsedDoms.TextSize = 30;
-            TopRight.TextSize = 20;
-            BotRight.TextSize = 30;
+            TopRight.TextSize = 14;
+            BotRight.TextSize = 16;
             MidMid.TextSize = 60;
             MidLeft.TextSize = 60;
             MidRight.TextSize = 60;
@@ -294,7 +293,7 @@ namespace Dominos
                 for (int i = 0; Used.Count < 13; i++)
                 {
 
-                    string RndDomino = Convert.ToString(rnd.Next(27));
+                    string RndDomino = Convert.ToString(rnd.Next(28));
                     string Domino = GetDominos(RndDomino);
                     bool Check = UsedDomino(Domino);
 
@@ -318,7 +317,10 @@ namespace Dominos
             Action SetInitialGame = () =>
             {
 
-                SetInitialHand();
+                do
+                {
+                    SetInitialHand();
+                } while (!MyHand.Exists(d => d[0] == d[2]) && !ComputerHand.Exists(d => d[0] == d[2]));
 
                 if (MyHand.Contains("6|6"))
                 {
@@ -498,24 +500,27 @@ namespace Dominos
             {
                 if (MyTurn == true)
                 {
-                    TopRight.Text = "    Your Turn";
+                    TopRight.Text = "Your Turn";
                 }
                 else
                 {
-                    TopRight.Text = "    Comp Turn";
+                    TopRight.Text = "Comp opening";
                 }
 
-                TopRight.Append((Char)10 + "    You: " + MyScore);
-                TopRight.Append((Char)10 + "    Comp: " + CompScore);
+                TopRight.Append((Char)10 + "You: " + MyScore);
+                TopRight.Append((Char)10 + "Comp: " + CompScore);
                 //BotRight.TextAlignment = Android.Views.TextAlignment.Gravity;
             };
 
+            // The original prototype has no computer-turn engine yet.
+            // After the opening tile, keep manual placement available.
+            MyTurn = true;
             SetScoreboard();
 
             Action SetYard = () =>
             {
-                BotRight.Text = "    Bone Yard";
-                int BonesLeft = 27 - Used.Count;
+                BotRight.Text = "Bone Yard";
+                int BonesLeft = 28 - Used.Count;
                 StringBuilder builder = new StringBuilder();
 
                 for (int i = 0; i < BonesLeft; i++)
@@ -527,15 +532,38 @@ namespace Dominos
 
                 String[] UsedDom = Used.ToArray();
                
-                if (UsedDom.Length == 27)
+                if (UsedDom.Length == 28)
                 {
-                    BotRight.SetTextColor(Color.LightGray);
-                    BotRight.Text = "    Bone Yard";
+                    BotRight.SetTextColor(Color.ParseColor("#71838E"));
+                    BotRight.Text = "Bone Yard";
                     BotRight.Enabled = false;
                 }
             };
 
             SetYard();
+
+            TextView[] handViews = { Dom1, Dom2, Dom3, Dom4, Dom5, Dom6, Dom7, Dom8, Dom9, Dom10, Dom11, Dom12, Dom13, Dom14 };
+            var rootView = FindViewById<Android.Views.View>(Resource.Id.game_root);
+            void SizeHand()
+            {
+                int count = Math.Max(1, Math.Min(handViews.Length, MyHand.Count));
+                int available = rootView.Width > 0 ? rootView.Width : Resources.DisplayMetrics.WidthPixels;
+                int minWidth = (int)Math.Ceiling(32 * Resources.DisplayMetrics.Density);
+                int width = Math.Max(minWidth, available / count);
+                int height = (int)Math.Ceiling(72 * Resources.DisplayMetrics.Density);
+                for (int i = 0; i < handViews.Length; i++)
+                {
+                    var tile = handViews[i];
+                    tile.Visibility = i < MyHand.Count ? Android.Views.ViewStates.Visible : Android.Views.ViewStates.Gone;
+                    tile.Enabled = i < MyHand.Count;
+                    var lp = tile.LayoutParameters;
+                    lp.Width = width;
+                    lp.Height = height;
+                    tile.LayoutParameters = lp;
+                    tile.Invalidate();
+                }
+            }
+            rootView.LayoutChange += (sender, args) => SizeHand();
 
             Action SetHand = () =>
             {
@@ -861,95 +889,97 @@ namespace Dominos
                 {
                     Dom14.Text = "";
                 }
+                SizeHand();
             };
 
             SetHand();
 
             Action CheckActive = () =>
             {
+                DomCUR = "";
                 if (Dom1B == true)
                 {
                     Bones(Dom1.Text);
                     Dom1B = false;
-                    Dom1.SetTextColor(Color.Black);
+                    Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom2B == true)
                 {
                     Bones(Dom2.Text);
                     Dom2B = false;
-                    Dom2.SetTextColor(Color.Black);
+                    Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom3B == true)
                 {
                     Bones(Dom3.Text);
                     Dom3B = false;
-                    Dom3.SetTextColor(Color.Black);
+                    Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom4B == true)
                 {
                     Bones(Dom4.Text);
                     Dom4B = false;
-                    Dom4.SetTextColor(Color.Black);
+                    Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom5B == true)
                 {
                     Bones(Dom5.Text);
                     Dom5B = false;
-                    Dom5.SetTextColor(Color.Black);
+                    Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom6B == true)
                 {
                     Bones(Dom6.Text);
                     Dom6B = false;
-                    Dom6.SetTextColor(Color.Black);
+                    Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom7B == true)
                 {
                     Bones(Dom7.Text);
                     Dom7B = false;
-                    Dom7.SetTextColor(Color.Black);
+                    Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom8B == true)
                 {
                     Bones(Dom8.Text);
                     Dom8B = false;
-                    Dom8.SetTextColor(Color.Black);
+                    Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom9B == true)
                 {
                     Bones(Dom9.Text);
                     Dom9B = false;
-                    Dom9.SetTextColor(Color.Black);
+                    Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom10B == true)
                 {
                     Bones(Dom10.Text);
                     Dom10B = false;
-                    Dom10.SetTextColor(Color.Black);
+                    Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom11B == true)
                 {
                     Bones(Dom11.Text);
                     Dom11B = false;
-                    Dom11.SetTextColor(Color.Black);
+                    Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom12B == true)
                 {
                     Bones(Dom12.Text);
                     Dom12B = false;
-                    Dom12.SetTextColor(Color.Black);
+                    Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom13B == true)
                 {
                     Bones(Dom13.Text);
                     Dom13B = false;
-                    Dom13.SetTextColor(Color.Black);
+                    Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
                 if (Dom14B == true)
                 {
                     Bones(Dom14.Text);
                     Dom14B = false;
-                    Dom14.SetTextColor(Color.Black);
+                    Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
             };
 
@@ -970,6 +1000,7 @@ namespace Dominos
             {
 
                 CheckActive();
+                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR)) return;
 
                 Change = false;
 
@@ -1028,6 +1059,7 @@ namespace Dominos
 
 
                 CheckActive();
+                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR)) return;
 
                 Change = false;
 
@@ -1073,6 +1105,7 @@ namespace Dominos
 
 
                 CheckActive();
+                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR)) return;
 
                 Change = false;
 
@@ -1116,6 +1149,7 @@ namespace Dominos
             {
 
                 CheckActive();
+                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR)) return;
 
                 Change = false;
 
@@ -1156,587 +1190,608 @@ namespace Dominos
 
             Dom1.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom1.Text)) return;
                 if (Dom1B == false)
                 {
                     Dom1B = true;
-                    Dom1.SetTextColor(Color.OrangeRed);
+                    Dom1.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom1B = false;
-                    Dom1.SetTextColor(Color.Black);
+                    Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
 
             };
 
             Dom2.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom2.Text)) return;
                 if (Dom2B == false)
                 {
                     Dom2B = true;
-                    Dom2.SetTextColor(Color.OrangeRed);
+                    Dom2.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom2B = false;
-                    Dom2.SetTextColor(Color.Black);
+                    Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom3.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom3.Text)) return;
                 if (Dom3B == false)
                 {
                     Dom3B = true;
-                    Dom3.SetTextColor(Color.OrangeRed);
+                    Dom3.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom3B = false;
-                    Dom3.SetTextColor(Color.Black);
+                    Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom4.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom4.Text)) return;
                 if (Dom4B == false)
                 {
                     Dom4B = true;
-                    Dom4.SetTextColor(Color.OrangeRed);
+                    Dom4.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom4B = false;
-                    Dom4.SetTextColor(Color.Black);
+                    Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom5.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom5.Text)) return;
                 if (Dom5B == false)
                 {
                     Dom5B = true;
-                    Dom5.SetTextColor(Color.OrangeRed);
+                    Dom5.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom5B = false;
-                    Dom5.SetTextColor(Color.Black);
+                    Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom6.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom6.Text)) return;
                 if (Dom6B == false)
                 {
                     Dom6B = true;
-                    Dom6.SetTextColor(Color.OrangeRed);
+                    Dom6.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom6B = false;
-                    Dom6.SetTextColor(Color.Black);
+                    Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom7.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom7.Text)) return;
                 if (Dom7B == false)
                 {
                     Dom7B = true;
-                    Dom7.SetTextColor(Color.OrangeRed);
+                    Dom7.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom7B = false;
-                    Dom7.SetTextColor(Color.Black);
+                    Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom8.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom8.Text)) return;
                 if (Dom8B == false)
                 {
                     Dom8B = true;
-                    Dom8.SetTextColor(Color.OrangeRed);
+                    Dom8.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom8B = false;
-                    Dom8.SetTextColor(Color.Black);
+                    Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom9.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom9.Text)) return;
                 if (Dom9B == false)
                 {
                     Dom9B = true;
-                    Dom9.SetTextColor(Color.OrangeRed);
+                    Dom9.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom9B = false;
-                    Dom9.SetTextColor(Color.Black);
+                    Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom10.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom10.Text)) return;
                 if (Dom10B == false)
                 {
                     Dom10B = true;
-                    Dom10.SetTextColor(Color.OrangeRed);
+                    Dom10.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom10B = false;
-                    Dom10.SetTextColor(Color.Black);
+                    Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom11.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom11.Text)) return;
                 if (Dom11B == false)
                 {
                     Dom11B = true;
-                    Dom11.SetTextColor(Color.OrangeRed);
+                    Dom11.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom11B = false;
-                    Dom11.SetTextColor(Color.Black);
+                    Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom12.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom12.Text)) return;
                 if (Dom12B == false)
                 {
                     Dom12B = true;
-                    Dom12.SetTextColor(Color.OrangeRed);
+                    Dom12.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom12B = false;
-                    Dom12.SetTextColor(Color.Black);
+                    Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom13.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom13.Text)) return;
                 if (Dom13B == false)
                 {
                     Dom13B = true;
-                    Dom13.SetTextColor(Color.OrangeRed);
+                    Dom13.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom13B = false;
-                    Dom13.SetTextColor(Color.Black);
+                    Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom14B = false;
-                Dom14.SetTextColor(Color.Black);
+                Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
             };
 
             Dom14.Click += delegate
             {
+                if (string.IsNullOrEmpty(Dom14.Text)) return;
                 if (Dom14B == false)
                 {
                     Dom14B = true;
-                    Dom14.SetTextColor(Color.OrangeRed);
+                    Dom14.SetTextColor(Color.ParseColor("#96E0C9"));
                 }
                 else
                 {
                     Dom14B = false;
-                    Dom14.SetTextColor(Color.Black);
+                    Dom14.SetTextColor(Color.ParseColor("#E9D3A9"));
                 }
 
                 Dom2B = false;
-                Dom2.SetTextColor(Color.Black);
+                Dom2.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom3B = false;
-                Dom3.SetTextColor(Color.Black);
+                Dom3.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom4B = false;
-                Dom4.SetTextColor(Color.Black);
+                Dom4.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom5B = false;
-                Dom5.SetTextColor(Color.Black);
+                Dom5.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom6B = false;
-                Dom6.SetTextColor(Color.Black);
+                Dom6.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom7B = false;
-                Dom7.SetTextColor(Color.Black);
+                Dom7.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom8B = false;
-                Dom8.SetTextColor(Color.Black);
+                Dom8.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom9B = false;
-                Dom9.SetTextColor(Color.Black);
+                Dom9.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom10B = false;
-                Dom10.SetTextColor(Color.Black);
+                Dom10.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom11B = false;
-                Dom11.SetTextColor(Color.Black);
+                Dom11.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom12B = false;
-                Dom12.SetTextColor(Color.Black);
+                Dom12.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom13B = false;
-                Dom13.SetTextColor(Color.Black);
+                Dom13.SetTextColor(Color.ParseColor("#E9D3A9"));
                 Dom1B = false;
-                Dom1.SetTextColor(Color.Black);
+                Dom1.SetTextColor(Color.ParseColor("#E9D3A9"));
 
             };
 
             BotRight.Click += delegate
             {
+                if (Used.Count >= 28) return;
+                if (MyHand.Count >= handViews.Length)
+                {
+                    Toast.MakeText(this, "Your hand is full (14 tiles). Play a tile first.", ToastLength.Short).Show();
+                    return;
+                }
+                CheckActive();
 
                 bool Check = false;
                 do
                 {
-                    string RndDomino = Convert.ToString(rnd.Next(27));
+                    string RndDomino = Convert.ToString(rnd.Next(28));
                     string Domino = GetDominos(RndDomino);
                     Check = UsedDomino(Domino);
                     if (Check == false)
@@ -1753,7 +1808,7 @@ namespace Dominos
 
             }
 
-        public static string GetDominos(string dominosvalue)
+        public string GetDominos(string dominosvalue)
         {
             //Create Card Names
             NameValueCollection Dominos = new NameValueCollection()
@@ -1769,7 +1824,7 @@ namespace Dominos
             return Dominos[dominosvalue];
         }
 
-        public static bool UsedDomino(string Domino)
+        public bool UsedDomino(string Domino)
         {
             //Check if card is in use
             bool Check = true;
@@ -1785,7 +1840,7 @@ namespace Dominos
             return Check;
         }
 
-        public static string Bones(string Domino)
+        public string Bones(string Domino)
         {
             //Check if card is in use
             string MyVert = "";

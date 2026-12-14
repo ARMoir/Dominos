@@ -1,0 +1,101 @@
+name: Android rolling release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dominos-rolling
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify original tile glyph coverage
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fontcheck"
+          "$RUNNER_TEMP/fontcheck/bin/pip" install fonttools==4.60.1
+          "$RUNNER_TEMP/fontcheck/bin/python" tests/check_font_coverage.py
+      - name: Install Android workload
+        run: dotnet workload install android
+      - name: Install Android dependencies
+        run: |
+          dotnet build Dominos/Dominos.csproj -t:InstallAndroidDependencies \
+            -f net10.0-android -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:JavaSdkDirectory="$JAVA_HOME" -p:AcceptAndroidSdkLicenses=True
+      - name: Build signed APK
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "$KEYSTORE_BASE64" ]]; then
+            : "${STORE_PASSWORD:?Missing signing store password}"
+            : "${KEY_ALIAS:?Missing signing key alias}"
+            : "${KEY_PASSWORD:?Missing signing key password}"
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dominos.keystore"
+            chmod 600 "$RUNNER_TEMP/dominos.keystore"
+            args+=("-p:AndroidKeyStore=true" "-p:AndroidSigningKeyStore=$RUNNER_TEMP/dominos.keystore" "-p:AndroidSigningKeyAlias=$KEY_ALIAS" "-p:AndroidSigningStorePass=env:STORE_PASSWORD" "-p:AndroidSigningKeyPass=env:KEY_PASSWORD")
+            echo "SIGNING_MODE=Configured signing key" >> "$GITHUB_ENV"
+          else
+            echo "SIGNING_MODE=Temporary debug signing key; reinstall may be required" >> "$GITHUB_ENV"
+          fi
+          version_code=$((3 + GITHUB_RUN_NUMBER))
+          dotnet publish Dominos/Dominos.csproj -c Release -f net10.0-android \
+            -p:ApplicationVersion="$version_code" -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:JavaSdkDirectory="$JAVA_HOME" "${args[@]}"
+          mapfile -t apks < <(find Dominos/bin/Release/net10.0-android/publish -type f -name '*-Signed.apk')
+          if [[ ${#apks[@]} -ne 1 ]]; then
+            printf 'Expected one signed universal APK, found %s\n' "${#apks[@]}"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "${apks[0]}" dist/Dominos.apk
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          "$apksigner" verify --verbose --print-certs dist/Dominos.apk
+          python3 -c 'import zipfile; z=zipfile.ZipFile("dist/Dominos.apk"); names=set(z.namelist()); expected={"assets/NotoSansSymbols2-Regular.ttf","assets/NotoSansSymbols2-OFL.txt"}; assert expected <= names, expected-names; assert not any(n.lower().endswith(("code200365k.ttf","pxplus_tandynew_225-2y.ttf")) for n in names)'
+          (cd dist && sha256sum Dominos.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dominos-Android
+          path: dist/
+          if-no-files-found: error
+  rolling-release:
+    name: Publish GitHub Release (latest)
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Dominos-Android
+          path: publish
+      - name: Verify and publish replacement release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-android-release.sh

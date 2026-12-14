@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="launcher_background">#244B46</color><style name="DominosTheme" parent="android:style/Theme.Material"><item name="android:colorPrimary">#213440</item><item name="android:colorPrimaryDark">#16232E</item><item name="android:colorAccent">#96E0C9</item><item name="android:windowBackground">#16232E</item><item name="android:navigationBarColor">#16232E</item></style></resources>
