@@ -103,6 +103,13 @@ namespace Dominos
         private Handler computerHandler;
         private Java.Lang.Runnable pendingComputerMove;
         private bool activityPaused = true;
+        private Action<Bundle> saveGameState;
+
+        protected override void OnSaveInstanceState(Bundle outState)
+        {
+            base.OnSaveInstanceState(outState);
+            saveGameState?.Invoke(outState);
+        }
 
         private void CancelComputerMove()
         {
@@ -442,6 +449,13 @@ namespace Dominos
             Button NewGame = FindViewById<Button>(Resource.Id.NewGame);
             Button NextRound = FindViewById<Button>(Resource.Id.NextRound);
             TextView Status = FindViewById<TextView>(Resource.Id.GameStatus);
+            TextView[] boardEnds = { MidLeft, MidRight, TopMid, BotMid };
+            TextView[] boardTiles = { TopLeft, MidLeft, BotLeft, MidMid, MidRight, TopMid, BotMid };
+            foreach (var tile in boardEnds)
+            {
+                tile.TextSize = 16;
+                tile.SetHintTextColor(Color.Gray);
+            }
 
             Action SetInitialHand = () =>
             {
@@ -668,6 +682,16 @@ namespace Dominos
                     || (LeftCheck && RightCheck && (DominoRules.Matches(domino, Top) || DominoRules.Matches(domino, Bot)));
             }
 
+            void SetBoardHints()
+            {
+                for (int i = 0; i < boardEnds.Length; i++)
+                {
+                    bool unlocked = i < 2 || (LeftCheck && RightCheck);
+                    boardEnds[i].Hint = roundOver ? "" : unlocked ? "+ " + (i == 0 ? Left : i == 1 ? Right : i == 2 ? Top : Bot) : "Locked";
+                    boardEnds[i].Enabled = MyTurn && !roundOver && unlocked;
+                }
+            }
+
             Action SetYard = () =>
             {
                 int bonesLeft = 28 - Used.Count;
@@ -680,6 +704,45 @@ namespace Dominos
 
             TextView[] handViews = { Dom1, Dom2, Dom3, Dom4, Dom5, Dom6, Dom7, Dom8, Dom9, Dom10, Dom11, Dom12, Dom13, Dom14, FindViewById<TextView>(Resource.Id.Dom15), FindViewById<TextView>(Resource.Id.Dom16), FindViewById<TextView>(Resource.Id.Dom17), FindViewById<TextView>(Resource.Id.Dom18), FindViewById<TextView>(Resource.Id.Dom19), FindViewById<TextView>(Resource.Id.Dom20), FindViewById<TextView>(Resource.Id.Dom21) };
             int extraSelected = -1;
+            int SelectedIndex()
+            {
+                if (Dom1B) return 0;
+                if (Dom2B) return 1;
+                if (Dom3B) return 2;
+                if (Dom4B) return 3;
+                if (Dom5B) return 4;
+                if (Dom6B) return 5;
+                if (Dom7B) return 6;
+                if (Dom8B) return 7;
+                if (Dom9B) return 8;
+                if (Dom10B) return 9;
+                if (Dom11B) return 10;
+                if (Dom12B) return 11;
+                if (Dom13B) return 12;
+                if (Dom14B) return 13;
+                return extraSelected;
+            }
+
+            void RestoreSelection(int index)
+            {
+                if (index < 0 || index >= MyHand.Count || !MyTurn || roundOver) return;
+                if (index == 0) Dom1B = true;
+                if (index == 1) Dom2B = true;
+                if (index == 2) Dom3B = true;
+                if (index == 3) Dom4B = true;
+                if (index == 4) Dom5B = true;
+                if (index == 5) Dom6B = true;
+                if (index == 6) Dom7B = true;
+                if (index == 7) Dom8B = true;
+                if (index == 8) Dom9B = true;
+                if (index == 9) Dom10B = true;
+                if (index == 10) Dom11B = true;
+                if (index == 11) Dom12B = true;
+                if (index == 12) Dom13B = true;
+                if (index == 13) Dom14B = true;
+                if (index >= 14) extraSelected = index;
+                handViews[index].SetTextColor(Color.OrangeRed);
+            }
             void ClearExtraSelection()
             {
                 extraSelected = -1;
@@ -702,13 +765,20 @@ namespace Dominos
                     tile.Visibility = i < MyHand.Count ? Android.Views.ViewStates.Visible : Android.Views.ViewStates.Gone;
                     tile.Enabled = MyTurn && !roundOver && i < MyHand.Count;
                     var lp = tile.LayoutParameters;
-                    lp.Width = width;
-                    lp.Height = height;
-                    tile.LayoutParameters = lp;
+                    if (lp.Width != width || lp.Height != height)
+                    {
+                        lp.Width = width;
+                        lp.Height = height;
+                        tile.LayoutParameters = lp;
+                    }
                     tile.Invalidate();
                 }
             }
-            rootView.LayoutChange += (sender, args) => SizeHand();
+            rootView.LayoutChange += (sender, args) =>
+            {
+                if (args.Left != args.OldLeft || args.Right != args.OldRight)
+                    SizeHand();
+            };
 
             Action SetHand = () =>
             {
@@ -1154,12 +1224,11 @@ namespace Dominos
                 using (var paint = new Paint(UsedDoms.Paint))
                 {
                     paint.TextSize = 100;
-                    foreach (string glyph in seenGlyphs)
-                        maxAdvance = Math.Max(maxAdvance, paint.MeasureText(glyph + " "));
+                    // Use the same maximum glyph width throughout a round.
+                    for (int code = 0x1F063; code <= 0x1F093; code++)
+                        maxAdvance = Math.Max(maxAdvance, paint.MeasureText(char.ConvertFromUtf32(code) + " "));
                 }
-                int capacity = Math.Max(1, (int)Math.Floor(available * 0.98f * 100 / (minSize * maxAdvance)));
-                int rows = (seenGlyphs.Count + capacity - 1) / capacity;
-                int perRow = (seenGlyphs.Count + rows - 1) / rows;
+                int perRow = DominoRules.HistoryColumns(seenGlyphs.Count, available * 0.98f, minSize, maxAdvance);
                 float size = Math.Min(maxSize, available * 0.98f * 100 / (perRow * maxAdvance));
                 UsedDoms.SetTextSize(Android.Util.ComplexUnitType.Px, size);
 
@@ -1353,6 +1422,7 @@ namespace Dominos
                 SetSeen();
                 SetHand();
                 SetYard();
+                SetBoardHints();
                 SetScoreboard();
             }
 
@@ -1489,18 +1559,20 @@ namespace Dominos
             void PlayerMove(Func<bool> place)
             {
                 if (!MyTurn || roundOver) return;
-                CheckActive();
-                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR))
+                int selected = SelectedIndex();
+                if (selected < 0 || selected >= MyHand.Count)
                 {
                     Status.Text = "Select a domino first.";
                     return;
                 }
-                string domino = DomCUR;
+                string domino = MyHand[selected];
+                Bones(domino);
                 if (!place())
                 {
-                    Status.Text = "That domino does not match this end.";
+                    Status.Text = "That domino does not match this end. Try another end.";
                     return;
                 }
+                CheckActive();
                 ClearComputerHighlight();
                 Played(true, domino);
                 if (!roundOver)
@@ -2198,9 +2270,88 @@ namespace Dominos
                 Refresh();
             };
 
-            NewGame.Click += delegate { StartRound(true); };
+            NewGame.Click += delegate
+            {
+                if (matchOver) StartRound(true);
+                else
+                    new AlertDialog.Builder(this)
+                        .SetTitle("New Game")
+                        .SetMessage("Abandon this game and reset both scores?")
+                        .SetPositiveButton("New Game", (sender, args) => StartRound(true))
+                        .SetNegativeButton("Cancel", (sender, args) => { })
+                        .Show();
+            };
             NextRound.Click += delegate { if (roundOver && !matchOver) StartRound(false); };
-            StartRound(true);
+
+            // Save only the existing game variables; no change to the game architecture.
+            saveGameState = state =>
+            {
+                state.PutInt("GameStateVersion", 1);
+                state.PutStringArray("Used", Used.ToArray());
+                state.PutStringArray("MyHand", MyHand.ToArray());
+                state.PutStringArray("ComputerHand", ComputerHand.ToArray());
+                state.PutStringArray("Seen", Seen.ToArray());
+                state.PutIntArray("Ends", new[] { Left, Right, Top, Bot });
+                state.PutIntArray("Scores", new[] { MyScore, CompScore });
+                state.PutBooleanArray("Flags", new[] { LeftCheck, RightCheck, topPlayed, bottomPlayed,
+                    leftDouble, rightDouble, topDouble, bottomDouble, roundOver, matchOver, MyTurn, computerThinking });
+                state.PutInt("Passes", passes);
+                state.PutString("LastAction", lastAction);
+                state.PutInt("SelectedIndex", SelectedIndex());
+                state.PutInt("ComputerHighlight", lastComputerTile == null ? -1 : Array.IndexOf(boardTiles, lastComputerTile));
+                var tiles = new string[boardTiles.Length];
+                for (int i = 0; i < boardTiles.Length; i++) tiles[i] = boardTiles[i].Text ?? "";
+                state.PutStringArray("Board", tiles);
+            };
+
+            bool RestoreGame(Bundle state)
+            {
+                if (state == null || state.GetInt("GameStateVersion") != 1) return false;
+                var used = state.GetStringArray("Used");
+                var mine = state.GetStringArray("MyHand");
+                var theirs = state.GetStringArray("ComputerHand");
+                var seen = state.GetStringArray("Seen");
+                var ends = state.GetIntArray("Ends");
+                var scores = state.GetIntArray("Scores");
+                var flags = state.GetBooleanArray("Flags");
+                var board = state.GetStringArray("Board");
+                if (used == null || mine == null || theirs == null || seen == null ||
+                    ends == null || ends.Length != 4 || scores == null || scores.Length != 2 ||
+                    flags == null || flags.Length != 12 || board == null || board.Length != boardTiles.Length ||
+                    !DominoRules.ValidTileState(used, mine, theirs, seen))
+                    return false;
+
+                Used.AddRange(used);
+                MyHand.AddRange(mine);
+                ComputerHand.AddRange(theirs);
+                Seen.AddRange(seen);
+                Left = ends[0]; Right = ends[1]; Top = ends[2]; Bot = ends[3];
+                MyScore = scores[0]; CompScore = scores[1];
+                LeftCheck = flags[0]; RightCheck = flags[1]; topPlayed = flags[2]; bottomPlayed = flags[3];
+                leftDouble = flags[4]; rightDouble = flags[5]; topDouble = flags[6]; bottomDouble = flags[7];
+                roundOver = flags[8]; matchOver = flags[9]; MyTurn = flags[10]; computerThinking = flags[11];
+                passes = state.GetInt("Passes");
+                lastAction = state.GetString("LastAction") ?? "";
+                for (int i = 0; i < boardTiles.Length; i++) boardTiles[i].Text = board[i];
+                int highlighted = state.GetInt("ComputerHighlight", -1);
+                if (highlighted >= 0 && highlighted < boardTiles.Length) HighlightComputerTile(boardTiles[highlighted]);
+
+                if (computerThinking && !roundOver)
+                    QueueComputerTurn(lastAction);
+                else
+                {
+                    Refresh();
+                    RestoreSelection(state.GetInt("SelectedIndex", -1));
+                }
+                return true;
+            }
+
+            // Our saved game is authoritative, not Android's automatic per-view text state.
+            foreach (var tile in boardTiles) tile.SaveEnabled = false;
+            foreach (var tile in handViews) tile.SaveEnabled = false;
+            foreach (var view in new View[] { TopRight, BotRight, Status, UsedDoms, NewGame, NextRound })
+                view.SaveEnabled = false;
+            if (!RestoreGame(savedInstanceState)) StartRound(true);
         }
 
         public string GetDominos(string dominosvalue)

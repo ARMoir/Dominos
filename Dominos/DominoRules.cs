@@ -40,6 +40,29 @@ namespace Dominos
             return total;
         }
 
+        // At a fixed width, adding a tile cannot increase the displayed size.
+        public static int HistoryColumns(int count, float availableWidth, float minSize, float maxAdvance)
+        {
+            int capacity = Math.Max(1, (int)Math.Floor(availableWidth * 100 / (minSize * maxAdvance)));
+            return Math.Max(1, Math.Min(count, capacity));
+        }
+
+        public static bool ValidTileState(IEnumerable<string> used, IEnumerable<string> mine,
+            IEnumerable<string> theirs, IEnumerable<string> seen)
+        {
+            var all = new HashSet<string>();
+            for (int a = 0; a <= 6; a++)
+                for (int b = 0; b <= a; b++) all.Add(a + "|" + b);
+            var dealt = new HashSet<string>();
+            foreach (string tile in used)
+                if (!all.Contains(tile) || !dealt.Add(tile)) return false;
+            var accounted = new HashSet<string>();
+            foreach (var hand in new[] { mine, theirs, seen })
+                foreach (string tile in hand)
+                    if (!dealt.Contains(tile) || !accounted.Add(tile)) return false;
+            return accounted.SetEquals(dealt) && accounted.Count >= 14;
+        }
+
         public static int PipCount(IEnumerable<string> hand)
         {
             int pips = 0;

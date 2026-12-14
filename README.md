@@ -45,3 +45,7 @@ CI test signing may require uninstalling a differently signed APK. See [LICENSE]
 ## Display and settings
 
 The Used pile starts with large domino glyphs and shrinks to fit as tiles are played, adding rows when needed rather than making the glyphs unreadably small. The overflow menu follows the original Android apps: How to Play, Computer Speed (0.45 / 0.9 / 1.5 seconds), Highlight Computer Moves, About, and Close. Speed and highlight preferences persist locally; speed changes apply to subsequent queued turns. Close uses the normal Android activity lifecycle.
+
+## Reliability
+
+Empty board ends show the matching pip value and locked branches are labeled. Invalid placement preserves selection. New Game confirms before abandoning a match. Android saved instance state restores the existing hands, played tiles, board, scores, selected tile and pending computer turn on activity recreation (not a permanent save after explicit Close). Used-pile sizing is monotonic at a fixed screen width. CI runs the original scoring tests and 1,000 seeded headless rounds using the production rule helpers; Android lifecycle and touch rendering still require device testing.

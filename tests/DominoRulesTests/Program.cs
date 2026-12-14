@@ -23,3 +23,99 @@ for(int a=0;a<=6;a++) for(int b=0;b<=a;b++) {
     Check(DominoRules.OtherEnd(tile,a)==b && DominoRules.OtherEnd(tile,b)==a,tile+" reversed");
 }
 Console.WriteLine("Domino rule regression tests passed.");
+
+Check(DominoRules.HistoryColumns(1, 400, 32, 100) == 1, "one large history tile");
+for (int width = 100; width <= 1000; width += 25)
+{
+    int previous = 0;
+    for (int n = 1; n <= 28; n++)
+    {
+        int columns = DominoRules.HistoryColumns(n, width, 32, 100);
+        Check(columns >= previous && columns <= n, "history never grows as tiles are added");
+        previous = columns;
+    }
+}
+
+// Simulate complete rounds using the production scoring/orientation helpers.
+// This is a headless model, not an Android instrumentation test.
+var random = new Random(20261214);
+var tiles = new List<string>();
+for (int a = 0; a <= 6; a++) for (int b = 0; b <= a; b++) tiles.Add($"{a}|{b}");
+int blockedRounds = 0, emptyRounds = 0, totalMoves = 0;
+for (int game = 0; game < 1000; game++)
+{
+    List<string>[] hands;
+    List<string> yard, used, seen;
+    string opening;
+    int turn;
+    do
+    {
+        var shuffled = tiles.OrderBy(_ => random.Next()).ToList();
+        hands = new[] { shuffled.Take(7).ToList(), shuffled.Skip(7).Take(7).ToList() };
+        used = shuffled.Take(14).ToList();
+        yard = shuffled.Skip(14).ToList();
+        opening = used.Where(t => t[0] == t[2]).OrderByDescending(t => t[0]).FirstOrDefault();
+    } while (opening == null);
+    turn = hands[0].Contains(opening) ? 0 : 1;
+    hands[turn].Remove(opening);
+    seen = new List<string> { opening };
+    int[] ends = Enumerable.Repeat(opening[0] - '0', 4).ToArray();
+    bool[] played = new bool[4], doubles = new bool[4];
+    int[] scores = new int[2];
+    scores[turn] = DominoRules.ScoreEnds(ends[0], ends[1], ends[2], ends[3], false, false, false, false, false, false, false, false);
+    turn = 1 - turn;
+    int passes = 0, turns = 0;
+    Check(DominoRules.ValidTileState(used, hands[0], hands[1], seen), "initial deal");
+    while (hands[0].Count > 0 && hands[1].Count > 0 && passes < 2)
+    {
+        Check(++turns <= 60, "round termination");
+        int limit = played[0] && played[1] ? 4 : 2;
+        List<(string tile, int direction, int points, int rank)> Legal()
+        {
+            var moves = new List<(string, int, int, int)>();
+            foreach (string tile in hands[turn])
+            for (int d = 0; d < limit; d++)
+            {
+                if (!DominoRules.Matches(tile, ends[d])) continue;
+                int[] next = (int[])ends.Clone();
+                bool[] nd = (bool[])doubles.Clone(), np = (bool[])played.Clone();
+                next[d] = DominoRules.OtherEnd(tile, ends[d]);
+                nd[d] = tile[0] == tile[2];
+                np[d] = true;
+                int points = DominoRules.ScoreEnds(next[0],next[1],next[2],next[3],nd[0],nd[1],nd[2],nd[3],np[2],np[3],np[0],np[1]);
+                moves.Add((tile,d,points,points*100+DominoRules.PipCount(new[]{tile})));
+            }
+            return moves;
+        }
+        var legal = Legal();
+        while (legal.Count == 0 && yard.Count > 0)
+        {
+            string drawn = yard[0]; yard.RemoveAt(0); hands[turn].Add(drawn); used.Add(drawn);
+            Check(DominoRules.ValidTileState(used, hands[0], hands[1], seen), "draw preserves tiles");
+            legal = Legal();
+        }
+        if (legal.Count == 0) { Check(yard.Count == 0, "pass only with empty yard"); passes++; }
+        else
+        {
+            var move = turn == 1 ? legal.OrderByDescending(x => x.rank).First() : legal[random.Next(legal.Count)];
+            Check(move.direction < limit && DominoRules.Matches(move.tile, ends[move.direction]), "legal move");
+            ends[move.direction] = DominoRules.OtherEnd(move.tile, ends[move.direction]);
+            played[move.direction] = true;
+            doubles[move.direction] = move.tile[0] == move.tile[2];
+            Check(hands[turn].Remove(move.tile), "tile removed");
+            seen.Add(move.tile); passes = 0; totalMoves++;
+            int sum = DominoRules.CountEnds(ends[0],ends[1],ends[2],ends[3],doubles[0],doubles[1],doubles[2],doubles[3],played[2],played[3],played[0],played[1]);
+            Check(move.points == (sum % 5 == 0 ? sum : 0), "predicted score matches played score");
+            scores[turn] += move.points;
+        }
+        Check(DominoRules.ValidTileState(used, hands[0], hands[1], seen), "no duplicates or lost tiles");
+        Check(used.Count + yard.Count == 28 && used.Concat(yard).Distinct().Count() == 28, "whole set accounted for");
+        Check(hands[0].Count <= 21 && hands[1].Count <= 21, "hand capacity");
+        turn = 1 - turn;
+    }
+    if (passes == 2) blockedRounds++; else emptyRounds++;
+    Check(scores.All(x => x >= 0 && x % 5 == 0), "score multiples");
+    Check(!DominoRules.ValidTileState(used.Concat(new[]{used[0]}), hands[0], hands[1], seen), "reject duplicate snapshot");
+}
+Check(blockedRounds > 0 && emptyRounds > 0, "both round endings covered");
+Console.WriteLine($"1000 simulated rounds: {emptyRounds} empty, {blockedRounds} blocked, {totalMoves} moves.");
