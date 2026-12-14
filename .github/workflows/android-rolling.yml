@@ -25,6 +25,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Run domino rule regression tests
+        run: dotnet run --project tests/DominoRulesTests/DominoRulesTests.csproj -c Release
       - name: Verify original tile glyph coverage
         run: |
           python3 -m venv "$RUNNER_TEMP/fontcheck"

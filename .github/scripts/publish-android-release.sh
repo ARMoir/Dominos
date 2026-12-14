@@ -28,7 +28,7 @@ done < published-tags.txt
 release_id=$(gh api --method POST "$repo/releases" \
   -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
   -f name="Dominos $version (build $GITHUB_RUN_NUMBER)" \
-  -f body="Android ARM64, ARM32 and x64 APK. Download Dominos.apk and install directly. Minimum Android 7.0. CI test signing unless a persistent key is configured; updates may require uninstalling a differently signed APK. SHA256SUMS is provided. Experimental restoration; computer turn engine and complete scoring are unfinished. Compilation and signature verified in CI; device testing is separate." \
+  -f body="Android ARM64, ARM32 and x64 APK. Download Dominos.apk and install directly. Minimum Android 7.0. CI test signing unless a persistent key is configured; updates may require uninstalling a differently signed APK. SHA256SUMS is provided. Four-arm All Fives-style game against the computer; see README for house rules. Compilation and signature verified in CI; device testing is separate." \
   -F draft=true -F prerelease=false -f make_latest=false --jq '.id')
 [[ "$release_id" =~ ^[0-9]+$ ]]
 mkdir -p verify-release

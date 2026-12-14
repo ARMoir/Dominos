@@ -2,7 +2,7 @@
 
 **The sequel to MatchMatch, in which the dominoes fell over before the game was finished.**
 
-An unfinished 2020-era C# Xamarin.Android prototype, restored to native .NET 10 for Android without replacing the original procedural game or four-direction board. The original source is preserved on [archive/pre-ai](https://github.com/ARMoir/Dominos/tree/archive/pre-ai).
+A 2020-era C# Xamarin.Android prototype, now completed and restored to native .NET 10 for Android without replacing the original procedural game or four-direction board. The original source is preserved on [archive/pre-ai](https://github.com/ARMoir/Dominos/tree/archive/pre-ai).
 
 [Latest Android APK (when CI succeeds)](https://github.com/ARMoir/Dominos/releases/latest) · [Build history](https://github.com/ARMoir/Dominos/actions)
 
@@ -14,9 +14,21 @@ An unfinished 2020-era C# Xamarin.Android prototype, restored to native .NET 10 
 - Rolling signed APK and SHA256SUMS, staged and verified before replacing earlier automated releases.
 - Bundled Noto Sans Symbols 2 under OFL 1.1; legacy fonts and historical APK removed from master. The archive and earlier history still contain old assets; keep repository private pending separate provenance/history review.
 
-## Playable prototype, not a finished game
+## How to play
 
-The original computer hand is dealt and may supply the opening double, but there is no computer-turn engine, full scoring, round completion or blocked-game handling. The restored build leaves manual player placement available rather than inventing rules. The original 14-slot hand is retained; drawing stops at 14 until a tile is played. Device testing remains outstanding.
+The original code strongly suggested a four-arm, All Fives-style spinner game: highest double opens; both horizontal arms must receive a tile before the vertical arms unlock; opening double-five earns ten points. The previously unfinished rules are completed with the following explicit house rules:
+
+- Seven tiles per player, highest double opens (redeal if neither has a double).
+- Select a hand tile, then tap a matching open end. The board shows the latest tile on each arm; Used lists every played tile in order.
+- Draw from Bone Yard only when no move is available. Draw until a move is possible; pass when the yard is empty.
+- The computer uses its own hand and visible ends, preferring moves scoring the most immediate points, then higher pip tiles. It does not inspect your hand.
+- Award the sum of exposed ends when divisible by five; exposed doubles count both halves. Unplayed vertical spinner branches do not score. The original opening double-five scores ten.
+- Empty hand wins a round; two passes with an empty yard block it. Blocked rounds go to the lower pip total, ties award nothing. Round bonus is opponent pips (blocked: difference), rounded to nearest five.
+- First to 150 wins. Next Round keeps cumulative scores; New Game resets them. All 21 possible player tiles fit in the scrollable hand.
+
+These scoring, draw/pass, round-bonus and target choices are new defaults inferred from the original unfinished code, not a claim of exact tournament All Fives rules.
+
+Implementation preserves the original Activity, four placement branches, named hand controls, mapping and UI delegates. The reset and button-state pattern is modeled on [original MatchMatch](https://github.com/ARMoir/MatchMatch/blob/archive/pre-ai/MatchMatch/MainActivity.cs) and the original [ASCIIPoker Android source](https://github.com/ARMoir/ASCIIPoker/blob/master/ASCIIPoker/ASCIIPoker/MainActivity.cs). A small shared pure rules helper has executable regression tests. Physical-device gameplay testing is still required.
 
 ## Build
 

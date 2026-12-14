@@ -284,13 +284,23 @@ namespace Dominos
             BotMid.Text = "   ";
             BotRight.Text = "    ";
 
+            const int TargetScore = 150;
+            bool roundOver = false, matchOver = false;
+            bool topPlayed = false, bottomPlayed = false;
+            bool leftDouble = false, rightDouble = false, topDouble = false, bottomDouble = false;
+            int passes = 0;
+            string lastAction = "";
+            Button NewGame = FindViewById<Button>(Resource.Id.NewGame);
+            Button NextRound = FindViewById<Button>(Resource.Id.NextRound);
+            TextView Status = FindViewById<TextView>(Resource.Id.GameStatus);
+
             Action SetInitialHand = () =>
             {
                 Used.Clear();
                 MyHand.Clear();
                 ComputerHand.Clear();
                 bool Hand = true;
-                for (int i = 0; Used.Count < 13; i++)
+                for (int i = 0; Used.Count < 14; i++)
                 {
 
                     string RndDomino = Convert.ToString(rnd.Next(28));
@@ -494,55 +504,41 @@ namespace Dominos
                 }
             };
 
-            SetInitialGame();
-
             Action SetScoreboard = () =>
             {
-                if (MyTurn == true)
-                {
-                    TopRight.Text = "Your Turn";
-                }
-                else
-                {
-                    TopRight.Text = "Comp opening";
-                }
-
-                TopRight.Append((Char)10 + "You: " + MyScore);
-                TopRight.Append((Char)10 + "Comp: " + CompScore);
-                //BotRight.TextAlignment = Android.Views.TextAlignment.Gravity;
+                TopRight.Text = (matchOver ? "Game over" : roundOver ? "Round over" : MyTurn ? "Your turn" : "Comp turn")
+                    + "\nYou: " + MyScore + "\nComp: " + CompScore;
+                Status.Text = lastAction + "\nComputer: " + ComputerHand.Count + " tiles • First to " + TargetScore;
+                NewGame.Enabled = true;
+                NextRound.Enabled = roundOver && !matchOver;
             };
 
-            // The original prototype has no computer-turn engine yet.
-            // After the opening tile, keep manual placement available.
-            MyTurn = true;
-            SetScoreboard();
+            bool CanPlay(string domino)
+            {
+                return DominoRules.Matches(domino, Left) || DominoRules.Matches(domino, Right)
+                    || (LeftCheck && RightCheck && (DominoRules.Matches(domino, Top) || DominoRules.Matches(domino, Bot)));
+            }
 
             Action SetYard = () =>
             {
-                BotRight.Text = "Bone Yard";
-                int BonesLeft = 28 - Used.Count;
-                StringBuilder builder = new StringBuilder();
-
-                for (int i = 0; i < BonesLeft; i++)
-                {
-                    builder.Append(Back);
-                }
-                BotRight.Append((Char)10 + builder.ToString());
-              //  BotRight.Append((Char)10 + Back + Back + Back + Back + Back + Back + Back + Back + Back + Back + Back + Back + Back);
-
-                String[] UsedDom = Used.ToArray();
-               
-                if (UsedDom.Length == 28)
-                {
-                    BotRight.SetTextColor(Color.ParseColor("#71838E"));
-                    BotRight.Text = "Bone Yard";
-                    BotRight.Enabled = false;
-                }
+                int bonesLeft = 28 - Used.Count;
+                bool canPlay = MyHand.Exists(CanPlay);
+                BotRight.Text = "Bone Yard\n" + bonesLeft + " left"
+                    + (MyTurn && !roundOver && !canPlay ? (bonesLeft > 0 ? "\nTap to draw" : "\nTap to pass") : "");
+                BotRight.Enabled = MyTurn && !roundOver && !canPlay;
+                BotRight.SetTextColor(Color.ParseColor(BotRight.Enabled ? "#96E0C9" : "#71838E"));
             };
 
-            SetYard();
-
-            TextView[] handViews = { Dom1, Dom2, Dom3, Dom4, Dom5, Dom6, Dom7, Dom8, Dom9, Dom10, Dom11, Dom12, Dom13, Dom14 };
+            TextView[] handViews = { Dom1, Dom2, Dom3, Dom4, Dom5, Dom6, Dom7, Dom8, Dom9, Dom10, Dom11, Dom12, Dom13, Dom14, FindViewById<TextView>(Resource.Id.Dom15), FindViewById<TextView>(Resource.Id.Dom16), FindViewById<TextView>(Resource.Id.Dom17), FindViewById<TextView>(Resource.Id.Dom18), FindViewById<TextView>(Resource.Id.Dom19), FindViewById<TextView>(Resource.Id.Dom20), FindViewById<TextView>(Resource.Id.Dom21) };
+            int extraSelected = -1;
+            void ClearExtraSelection()
+            {
+                extraSelected = -1;
+                for (int i = 14; i < handViews.Length; i++)
+                    handViews[i].SetTextColor(Color.ParseColor("#E9D3A9"));
+            }
+            for (int i = 14; i < handViews.Length; i++)
+                handViews[i].Typeface = Font;
             var rootView = FindViewById<Android.Views.View>(Resource.Id.game_root);
             void SizeHand()
             {
@@ -555,7 +551,7 @@ namespace Dominos
                 {
                     var tile = handViews[i];
                     tile.Visibility = i < MyHand.Count ? Android.Views.ViewStates.Visible : Android.Views.ViewStates.Gone;
-                    tile.Enabled = i < MyHand.Count;
+                    tile.Enabled = MyTurn && !roundOver && i < MyHand.Count;
                     var lp = tile.LayoutParameters;
                     lp.Width = width;
                     lp.Height = height;
@@ -889,14 +885,17 @@ namespace Dominos
                 {
                     Dom14.Text = "";
                 }
+                for (int i = 14; i < handViews.Length; i++)
+                    handViews[i].Text = i < YourDoms.Length ? Bones(YourDoms[i]) : "";
                 SizeHand();
             };
-
-            SetHand();
 
             Action CheckActive = () =>
             {
                 DomCUR = "";
+                if (extraSelected >= 14 && extraSelected < MyHand.Count)
+                    Bones(MyHand[extraSelected]);
+                ClearExtraSelection();
                 if (Dom1B == true)
                 {
                     Bones(Dom1.Text);
@@ -994,14 +993,9 @@ namespace Dominos
                 }
             };
 
-            SetSeen();
-
-            MidLeft.Click += delegate
+            // Shared placement uses the original four directional branches above.
+            bool PlaceLeft()
             {
-
-                CheckActive();
-                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR)) return;
-
                 Change = false;
 
                 if (DoubleCheck == true && H1R == Left)
@@ -1038,29 +1032,16 @@ namespace Dominos
                     Left = H2L;
                     Change = true;
                 }
-
-                if(Change == true)
+                if (Change)
                 {
-                    MyHand.Remove(DomCUR);
                     LeftCheck = true;
-
-
-                    Seen.Add(DomCUR);
-
-                    SetSeen();
-
-                    SetHand();
-                   
+                    leftDouble = DoubleCheck;
                 }
-            };
+                return Change;
+            }
 
-            MidRight.Click += delegate
+            bool PlaceRight()
             {
-
-
-                CheckActive();
-                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR)) return;
-
                 Change = false;
 
                 if (DoubleCheck == true && H1L == Right)
@@ -1084,29 +1065,16 @@ namespace Dominos
                     Right = H2R;
                     Change = true;
                 }
-
-                if (Change == true)
+                if (Change)
                 {
-                    MyHand.Remove(DomCUR);
                     RightCheck = true;
-
-                    Seen.Add(DomCUR);
-
-                    SetSeen();
-
-                    SetHand();
-                    
+                    rightDouble = DoubleCheck;
                 }
+                return Change;
+            }
 
-            };
-
-            TopMid.Click += delegate
+            bool PlaceTop()
             {
-
-
-                CheckActive();
-                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR)) return;
-
                 Change = false;
 
                 if (LeftCheck == true && RightCheck == true)
@@ -1130,27 +1098,16 @@ namespace Dominos
                         Change = true;
                     }
                 }
-
-                if (Change == true)
+                if (Change)
                 {
-                    MyHand.Remove(DomCUR);
-
-
-                    Seen.Add(DomCUR);
-
-                    SetSeen();
-
-                    SetHand();
+                    topPlayed = true;
+                    topDouble = DoubleCheck;
                 }
+                return Change;
+            }
 
-            };
-
-            BotMid.Click += delegate
+            bool PlaceBottom()
             {
-
-                CheckActive();
-                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR)) return;
-
                 Change = false;
 
                 if (LeftCheck == true && RightCheck == true)
@@ -1174,23 +1131,205 @@ namespace Dominos
                         Change = true;
                     }
                 }
-
-                if (Change == true)
+                if (Change)
                 {
-                    MyHand.Remove(DomCUR);
-
-                    Seen.Add(DomCUR);
-
-                    SetSeen();
-
-                    SetHand();
+                    bottomPlayed = true;
+                    bottomDouble = DoubleCheck;
                 }
+                return Change;
+            }
 
+            int ScoreEnds()
+            {
+                return DominoRules.ScoreEnds(Left, Right, Top, Bot,
+                    leftDouble, rightDouble, topDouble, bottomDouble, topPlayed, bottomPlayed);
+            }
+
+            void Award(bool player, int points)
+            {
+                if (player) MyScore += points;
+                else CompScore += points;
+            }
+
+            void Refresh()
+            {
+                SetSeen();
+                SetHand();
+                SetYard();
+                SetScoreboard();
+            }
+
+            void FinishGameIfNeeded()
+            {
+                if (MyScore < TargetScore && CompScore < TargetScore) return;
+                matchOver = true;
+                roundOver = true;
+                lastAction += MyScore >= TargetScore ? "\nYou win the game!" : "\nComputer wins the game.";
+            }
+
+            void FinishRound(bool blocked)
+            {
+                roundOver = true;
+                int mine = DominoRules.PipCount(MyHand);
+                int theirs = DominoRules.PipCount(ComputerHand);
+                if (MyHand.Count == 0 || (blocked && mine < theirs))
+                {
+                    int bonus = DominoRules.RoundBonus(blocked ? theirs - mine : theirs);
+                    Award(true, bonus);
+                    lastAction += "\nYou win the round (+" + bonus + ").";
+                }
+                else if (ComputerHand.Count == 0 || (blocked && theirs < mine))
+                {
+                    int bonus = DominoRules.RoundBonus(blocked ? mine - theirs : mine);
+                    Award(false, bonus);
+                    lastAction += "\nComputer wins the round (+" + bonus + ").";
+                }
+                else lastAction += "\nRound tied.";
+                FinishGameIfNeeded();
+            }
+
+            void Played(bool player, string domino)
+            {
+                (player ? MyHand : ComputerHand).Remove(domino);
+                Seen.Add(domino);
+                passes = 0;
+                int points = ScoreEnds();
+                Award(player, points);
+                lastAction = (player ? "You played " : "Computer played ") + domino.Replace('|', '-') + " (+" + points + ")";
+                if (MyHand.Count == 0 || ComputerHand.Count == 0) FinishRound(false);
+                else FinishGameIfNeeded();
+            }
+
+            void Pass(bool player)
+            {
+                passes++;
+                lastAction = player ? "You passed." : "Computer passed.";
+                if (passes >= 2) FinishRound(true);
+            }
+
+            string DrawBone()
+            {
+                if (Used.Count >= 28) return null;
+                string domino;
+                do { domino = GetDominos(Convert.ToString(rnd.Next(28))); }
+                while (UsedDomino(domino));
+                return domino;
+            }
+
+            // Computer uses only its own hand and the exposed board. First legal move,
+            // preferring an immediate All Fives score and then shedding higher pips.
+            void ComputerTurn()
+            {
+                if (roundOver) return;
+                MyTurn = false;
+                int drawn = 0;
+                while (!ComputerHand.Exists(CanPlay) && Used.Count < 28)
+                {
+                    ComputerHand.Add(DrawBone());
+                    drawn++;
+                }
+                string best = null;
+                int bestDirection = -1, bestRank = -1;
+                int[] ends = { Left, Right, Top, Bot };
+                bool[] doubles = { leftDouble, rightDouble, topDouble, bottomDouble };
+                for (int d = 0; d < (LeftCheck && RightCheck ? 4 : 2); d++)
+                {
+                    foreach (string domino in ComputerHand)
+                    {
+                        if (!DominoRules.Matches(domino, ends[d])) continue;
+                        int[] next = (int[])ends.Clone();
+                        bool[] nextDouble = (bool[])doubles.Clone();
+                        next[d] = DominoRules.OtherEnd(domino, ends[d]);
+                        nextDouble[d] = domino[0] == domino[2];
+                        int points = DominoRules.ScoreEnds(next[0], next[1], next[2], next[3],
+                            nextDouble[0], nextDouble[1], nextDouble[2], nextDouble[3], topPlayed || d == 2, bottomPlayed || d == 3);
+                        int rank = points * 100 + domino[0] - '0' + domino[2] - '0';
+                        if (rank > bestRank) { best = domino; bestDirection = d; bestRank = rank; }
+                    }
+                }
+                if (best == null)
+                    Pass(false);
+                else
+                {
+                    Bones(best);
+                    bool placed = bestDirection == 0 ? PlaceLeft() : bestDirection == 1 ? PlaceRight() : bestDirection == 2 ? PlaceTop() : PlaceBottom();
+                    if (placed) Played(false, best);
+                    else { lastAction = "Computer placement failed. Start a new game."; roundOver = true; matchOver = true; }
+                }
+                if (drawn > 0) lastAction = "Computer drew " + drawn + ". " + lastAction;
+                MyTurn = !roundOver;
+            }
+
+            void PlayerMove(Func<bool> place)
+            {
+                if (!MyTurn || roundOver) return;
+                CheckActive();
+                if (string.IsNullOrEmpty(DomCUR) || !MyHand.Contains(DomCUR))
+                {
+                    Status.Text = "Select a domino first.";
+                    return;
+                }
+                string domino = DomCUR;
+                if (!place())
+                {
+                    Status.Text = "That domino does not match this end.";
+                    return;
+                }
+                Played(true, domino);
+                string playerAction = lastAction;
+                if (!roundOver)
+                {
+                    ComputerTurn();
+                    lastAction = playerAction + "\n" + lastAction;
+                }
+                Refresh();
+            }
+
+            void StartRound(bool resetScores)
+            {
+                CheckActive();
+                Seen.Clear();
+                LeftCheck = RightCheck = false;
+                topPlayed = bottomPlayed = false;
+                leftDouble = rightDouble = topDouble = bottomDouble = false;
+                roundOver = matchOver = false;
+                passes = 0;
+                DomCUR = "";
+                if (resetScores) { MyScore = 0; CompScore = 0; }
+                // Preserve cumulative scores and the original highest-double opening.
+                TopLeft.Text = MidLeft.Text = BotLeft.Text = MidRight.Text = TopMid.Text = BotMid.Text = "";
+                MidMid.Text = "";
+                SetInitialGame();
+                lastAction = (MyTurn ? "Computer" : "You") + " opened with " + Seen[0].Replace('|', '-');
+                FinishGameIfNeeded();
+                if (!MyTurn && !roundOver) ComputerTurn();
+                Refresh();
+            }
+
+            MidLeft.Click += delegate
+            {
+                PlayerMove(PlaceLeft);
+            };
+
+            MidRight.Click += delegate
+            {
+                PlayerMove(PlaceRight);
+            };
+
+            TopMid.Click += delegate
+            {
+                PlayerMove(PlaceTop);
+            };
+
+            BotMid.Click += delegate
+            {
+                PlayerMove(PlaceBottom);
             };
 
             Dom1.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom1.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom1.Text)) return;
+                ClearExtraSelection();
                 if (Dom1B == false)
                 {
                     Dom1B = true;
@@ -1233,7 +1372,8 @@ namespace Dominos
 
             Dom2.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom2.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom2.Text)) return;
+                ClearExtraSelection();
                 if (Dom2B == false)
                 {
                     Dom2B = true;
@@ -1275,7 +1415,8 @@ namespace Dominos
 
             Dom3.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom3.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom3.Text)) return;
+                ClearExtraSelection();
                 if (Dom3B == false)
                 {
                     Dom3B = true;
@@ -1317,7 +1458,8 @@ namespace Dominos
 
             Dom4.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom4.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom4.Text)) return;
+                ClearExtraSelection();
                 if (Dom4B == false)
                 {
                     Dom4B = true;
@@ -1359,7 +1501,8 @@ namespace Dominos
 
             Dom5.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom5.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom5.Text)) return;
+                ClearExtraSelection();
                 if (Dom5B == false)
                 {
                     Dom5B = true;
@@ -1401,7 +1544,8 @@ namespace Dominos
 
             Dom6.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom6.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom6.Text)) return;
+                ClearExtraSelection();
                 if (Dom6B == false)
                 {
                     Dom6B = true;
@@ -1443,7 +1587,8 @@ namespace Dominos
 
             Dom7.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom7.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom7.Text)) return;
+                ClearExtraSelection();
                 if (Dom7B == false)
                 {
                     Dom7B = true;
@@ -1485,7 +1630,8 @@ namespace Dominos
 
             Dom8.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom8.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom8.Text)) return;
+                ClearExtraSelection();
                 if (Dom8B == false)
                 {
                     Dom8B = true;
@@ -1527,7 +1673,8 @@ namespace Dominos
 
             Dom9.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom9.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom9.Text)) return;
+                ClearExtraSelection();
                 if (Dom9B == false)
                 {
                     Dom9B = true;
@@ -1569,7 +1716,8 @@ namespace Dominos
 
             Dom10.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom10.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom10.Text)) return;
+                ClearExtraSelection();
                 if (Dom10B == false)
                 {
                     Dom10B = true;
@@ -1611,7 +1759,8 @@ namespace Dominos
 
             Dom11.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom11.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom11.Text)) return;
+                ClearExtraSelection();
                 if (Dom11B == false)
                 {
                     Dom11B = true;
@@ -1653,7 +1802,8 @@ namespace Dominos
 
             Dom12.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom12.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom12.Text)) return;
+                ClearExtraSelection();
                 if (Dom12B == false)
                 {
                     Dom12B = true;
@@ -1695,7 +1845,8 @@ namespace Dominos
 
             Dom13.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom13.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom13.Text)) return;
+                ClearExtraSelection();
                 if (Dom13B == false)
                 {
                     Dom13B = true;
@@ -1737,7 +1888,8 @@ namespace Dominos
 
             Dom14.Click += delegate
             {
-                if (string.IsNullOrEmpty(Dom14.Text)) return;
+                if (!MyTurn || roundOver || string.IsNullOrEmpty(Dom14.Text)) return;
+                ClearExtraSelection();
                 if (Dom14B == false)
                 {
                     Dom14B = true;
@@ -1778,35 +1930,47 @@ namespace Dominos
 
             };
 
+            for (int i = 14; i < handViews.Length; i++)
+            {
+                int index = i;
+                handViews[index].Click += delegate
+                {
+                    if (!MyTurn || roundOver || index >= MyHand.Count) return;
+                    bool selected = extraSelected == index;
+                    CheckActive();
+                    if (!selected)
+                    {
+                        extraSelected = index;
+                        handViews[index].SetTextColor(Color.ParseColor("#96E0C9"));
+                    }
+                };
+            }
+
             BotRight.Click += delegate
             {
-                if (Used.Count >= 28) return;
-                if (MyHand.Count >= handViews.Length)
-                {
-                    Toast.MakeText(this, "Your hand is full (14 tiles). Play a tile first.", ToastLength.Short).Show();
-                    return;
-                }
+                if (!MyTurn || roundOver || MyHand.Exists(CanPlay)) return;
                 CheckActive();
-
-                bool Check = false;
-                do
+                if (Used.Count < 28)
                 {
-                    string RndDomino = Convert.ToString(rnd.Next(28));
-                    string Domino = GetDominos(RndDomino);
-                    Check = UsedDomino(Domino);
-                    if (Check == false)
+                    MyHand.Add(DrawBone());
+                    lastAction = MyHand.Exists(CanPlay) ? "You drew a playable domino." : "You drew a domino. Draw again or pass when empty.";
+                }
+                else
+                {
+                    Pass(true);
+                    if (!roundOver)
                     {
-                        MyHand.Add(Domino);
+                        ComputerTurn();
+                        lastAction = "You passed.\n" + lastAction;
                     }
-                } while (Check == true);
-
-                SetYard();
-
-                SetHand();
-
+                }
+                Refresh();
             };
 
-            }
+            NewGame.Click += delegate { StartRound(true); };
+            NextRound.Click += delegate { if (roundOver && !matchOver) StartRound(false); };
+            StartRound(true);
+        }
 
         public string GetDominos(string dominosvalue)
         {

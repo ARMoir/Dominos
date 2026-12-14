@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true" android:fillViewport="true">
+<LinearLayout
     android:id="@+id/game_root"
-    android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:background="#16232E">
     <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
         android:background="#16232E"
@@ -211,9 +211,63 @@
             android:layout_height="wrap_content"
             android:id="@+id/Dom14"
             android:textSize="25dp" />
+<dominos.GlyphTileView android:gravity="center" android:includeFontPadding="false"
+            android:text="15"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom15"
+            android:textSize="25dp" />
+<dominos.GlyphTileView android:gravity="center" android:includeFontPadding="false"
+            android:text="16"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom16"
+            android:textSize="25dp" />
+<dominos.GlyphTileView android:gravity="center" android:includeFontPadding="false"
+            android:text="17"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom17"
+            android:textSize="25dp" />
+<dominos.GlyphTileView android:gravity="center" android:includeFontPadding="false"
+            android:text="18"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom18"
+            android:textSize="25dp" />
+<dominos.GlyphTileView android:gravity="center" android:includeFontPadding="false"
+            android:text="19"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom19"
+            android:textSize="25dp" />
+<dominos.GlyphTileView android:gravity="center" android:includeFontPadding="false"
+            android:text="20"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom20"
+            android:textSize="25dp" />
+<dominos.GlyphTileView android:gravity="center" android:includeFontPadding="false"
+            android:text="21"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/Dom21"
+            android:textSize="25dp" />
     </LinearLayout>
     </HorizontalScrollView>
     
+        <TextView android:id="@+id/GameStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="6dp" android:textColor="#D7E5ED" android:textSize="14sp" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/NewGame" android:text="New Game" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/NextRound" android:text="Next Round" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+    </LinearLayout>
     <TextView android:textColor="#D7E5ED" android:padding="4dp"
         android:text="Used"
         android:background="#213440"
@@ -228,3 +282,4 @@
         android:layout_height="wrap_content"
         android:id="@+id/UsedDoms" />
 </LinearLayout>
+</ScrollView>
