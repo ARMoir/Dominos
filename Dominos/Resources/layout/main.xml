@@ -5,9 +5,9 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#16232E">
+    android:background="@android:color/white">
     <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
-        android:background="#16232E"
+        android:background="@android:color/white"
         android:layout_width="match_parent"
         android:layout_height="100dp"
         android:id="@+id/TopBar"
@@ -38,7 +38,7 @@
             android:layout_marginBottom="0.0dp" />
     </LinearLayout>
     <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
-        android:background="#16232E"
+        android:background="@android:color/white"
         android:layout_width="match_parent"
         android:layout_height="100dp"
         android:id="@+id/MidTool"
@@ -69,7 +69,7 @@
             android:layout_marginBottom="0.0dp" />
     </LinearLayout>
     <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
-        android:background="#16232E"
+        android:background="@android:color/white"
         android:layout_width="match_parent"
         android:layout_height="100dp"
         android:id="@+id/BotTool"
@@ -100,16 +100,16 @@
             android:layout_marginBottom="0.0dp"
              />
     </LinearLayout>
-    <TextView android:textColor="#D7E5ED" android:padding="4dp"
+    <TextView android:textColor="@android:color/black" android:padding="4dp"
         android:text="Your Dominos"
-        android:background="#213440"
+        android:background="@android:color/darker_gray"
         android:textAppearance="?android:attr/textAppearanceLarge"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/MyDom" />
     <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="false" android:scrollbars="horizontal">
 <LinearLayout android:orientation="horizontal"
-        android:background="#16232E"
+        android:background="@android:color/white"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:id="@+id/YourDoms">
@@ -263,19 +263,19 @@
     </LinearLayout>
     </HorizontalScrollView>
     
-        <TextView android:id="@+id/GameStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="6dp" android:textColor="#D7E5ED" android:textSize="14sp" />
+        <TextView android:id="@+id/GameStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="6dp" android:textColor="@android:color/black" android:textSize="14sp" />
     <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
         <Button android:id="@+id/NewGame" android:text="New Game" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
         <Button android:id="@+id/NextRound" android:text="Next Round" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
     </LinearLayout>
-    <TextView android:textColor="#D7E5ED" android:padding="4dp"
+    <TextView android:textColor="@android:color/black" android:padding="4dp"
         android:text="Used"
-        android:background="#213440"
+        android:background="@android:color/darker_gray"
         android:textAppearance="?android:attr/textAppearanceLarge"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/UsedDom" />
-    <TextView android:textColor="#E9D3A9"
+    <TextView android:textColor="@android:color/black"
         android:text="Small Text"
         android:textAppearance="?android:attr/textAppearanceSmall"
         android:layout_width="match_parent"

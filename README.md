@@ -10,7 +10,7 @@ A 2020-era C# Xamarin.Android prototype, now completed and restored to native .N
 
 - Native .NET 10 Android, minimum API 24, no Xamarin packages.
 - Original 14 hand-slot handlers, four placement directions, initial deal and Unicode tile mapping retained; fixed the missing 6–0 tile, duplicate 4–5 code point, stale selection and empty-hand interactions.
-- Original board arrangement, subdued colors, adaptive glyph sizing and horizontally scrollable hand. New adaptive domino launcher icon (the legacy project had no app artwork).
+- Original board arrangement, original crisp white, black and gray colors with orange-red selection, adaptive glyph sizing and horizontally scrollable hand. New adaptive domino launcher icon (the legacy project had no app artwork).
 - Rolling signed APK and SHA256SUMS, staged and verified before replacing earlier automated releases.
 - Bundled Noto Sans Symbols 2 under OFL 1.1; legacy fonts and historical APK removed from master. The archive and earlier history still contain old assets; keep repository private pending separate provenance/history review.
 
