@@ -22,7 +22,7 @@ The original code strongly suggested a four-arm, All Fives-style spinner game: h
 - Select a hand tile, then tap a matching open end. The board shows the latest tile on each arm; Used lists every played tile in order.
 - Draw from Bone Yard only when no move is available. Draw until a move is possible; pass when the yard is empty.
 - The computer uses its own hand and visible ends, preferring moves scoring the most immediate points, then higher pip tiles. It does not inspect your hand. A 900 ms thinking delay lets you see your own move first; the computer's latest tile is highlighted in pale orange and its direction appears in the status line. New Game cancels pending moves, and backgrounding suspends them.
-- Award the sum of exposed ends when divisible by five; exposed doubles count both halves. Unplayed vertical spinner branches do not score. The original opening double-five scores ten.
+- Award the sum of exposed ends when divisible by five; exposed doubles count both halves. The opening double counts both halves until both horizontal sides are covered; unplayed vertical spinner branches do not score. The move status displays the exposed-end sum. See [All Fives scoring](https://www.pagat.com/domino/cross/all_fives.html#score). The original opening double-five scores ten.
 - Empty hand wins a round; two passes with an empty yard block it. Blocked rounds go to the lower pip total, ties award nothing. Round bonus is opponent pips (blocked: difference), rounded to nearest five.
 - First to 150 wins. Next Round keeps cumulative scores; New Game resets them. All 21 possible player tiles fit in the scrollable hand.
 

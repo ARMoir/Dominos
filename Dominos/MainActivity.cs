@@ -61,7 +61,7 @@ namespace Dominos
                     .SetMessage("Select a domino in your hand, then tap a matching end on the board. "
                         + "Play both horizontal ends to unlock the top and bottom.\n\n"
                         + "Score the exposed pips when their total is a multiple of five. "
-                        + "Exposed doubles count twice; unused vertical branches do not score.\n\n"
+                        + "Exposed doubles count twice, including the opening double until both horizontal sides are covered. Unused vertical branches do not score.\n\n"
                         + "If no tile matches, tap Bone Yard to draw. Pass when it is empty. "
                         + "Empty your hand to win the round. Two passes end a blocked round; lowest remaining pip count wins. "
                         + "Round bonuses are rounded to the nearest five. First to 150 wins.")
@@ -1339,7 +1339,7 @@ namespace Dominos
             int ScoreEnds()
             {
                 return DominoRules.ScoreEnds(Left, Right, Top, Bot,
-                    leftDouble, rightDouble, topDouble, bottomDouble, topPlayed, bottomPlayed);
+                    leftDouble, rightDouble, topDouble, bottomDouble, topPlayed, bottomPlayed, LeftCheck, RightCheck);
             }
 
             void Award(bool player, int points)
@@ -1391,8 +1391,10 @@ namespace Dominos
                 Seen.Add(domino);
                 passes = 0;
                 int points = ScoreEnds();
+                int exposed = DominoRules.CountEnds(Left, Right, Top, Bot,
+                    leftDouble, rightDouble, topDouble, bottomDouble, topPlayed, bottomPlayed, LeftCheck, RightCheck);
                 Award(player, points);
-                lastAction = (player ? "You played " : "Computer played ") + domino.Replace('|', '-') + " (+" + points + ")";
+                lastAction = (player ? "You played " : "Computer played ") + domino.Replace('|', '-') + " (+" + points + ", ends " + exposed + ")";
                 if (MyHand.Count == 0 || ComputerHand.Count == 0) FinishRound(false);
                 else FinishGameIfNeeded();
             }
@@ -1439,7 +1441,8 @@ namespace Dominos
                         next[d] = DominoRules.OtherEnd(domino, ends[d]);
                         nextDouble[d] = domino[0] == domino[2];
                         int points = DominoRules.ScoreEnds(next[0], next[1], next[2], next[3],
-                            nextDouble[0], nextDouble[1], nextDouble[2], nextDouble[3], topPlayed || d == 2, bottomPlayed || d == 3);
+                            nextDouble[0], nextDouble[1], nextDouble[2], nextDouble[3], topPlayed || d == 2, bottomPlayed || d == 3,
+                            LeftCheck || d == 0, RightCheck || d == 1);
                         int rank = points * 100 + domino[0] - '0' + domino[2] - '0';
                         if (rank > bestRank) { best = domino; bestDirection = d; bestRank = rank; }
                     }

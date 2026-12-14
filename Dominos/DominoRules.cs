@@ -19,12 +19,25 @@ namespace Dominos
 
         public static int ScoreEnds(int left, int right, int top, int bottom,
             bool leftDouble, bool rightDouble, bool topDouble, bool bottomDouble,
-            bool topPlayed, bool bottomPlayed)
+            bool topPlayed, bool bottomPlayed, bool leftPlayed, bool rightPlayed)
         {
-            int total = left * (leftDouble ? 2 : 1) + right * (rightDouble ? 2 : 1);
+            int total = CountEnds(left, right, top, bottom, leftDouble, rightDouble,
+                topDouble, bottomDouble, topPlayed, bottomPlayed, leftPlayed, rightPlayed);
+            return total % 5 == 0 ? total : 0;
+        }
+
+        public static int CountEnds(int left, int right, int top, int bottom,
+            bool leftDouble, bool rightDouble, bool topDouble, bool bottomDouble,
+            bool topPlayed, bool bottomPlayed, bool leftPlayed, bool rightPlayed)
+        {
+            // The opening double counts both halves until both horizontal sides
+            // are covered. Before any play, count the spinner only once.
+            if (!leftPlayed && !rightPlayed) return left + right;
+            int total = left * (!leftPlayed || leftDouble ? 2 : 1)
+                      + right * (!rightPlayed || rightDouble ? 2 : 1);
             if (topPlayed) total += top * (topDouble ? 2 : 1);
             if (bottomPlayed) total += bottom * (bottomDouble ? 2 : 1);
-            return total % 5 == 0 ? total : 0;
+            return total;
         }
 
         public static int PipCount(IEnumerable<string> hand)
