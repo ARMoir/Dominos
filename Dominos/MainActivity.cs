@@ -37,12 +37,12 @@ namespace Dominos
 
         public override bool OnPrepareOptionsMenu(IMenu menu)
         {
-            menu.FindItem(Resource.Id.SpeedFast)?.SetChecked(ComputerDelayMs == 450);
-            menu.FindItem(Resource.Id.SpeedNormal)?.SetChecked(ComputerDelayMs == DefaultComputerDelayMs);
-            menu.FindItem(Resource.Id.SpeedSlow)?.SetChecked(ComputerDelayMs == 1500);
+            // Exclusive menu groups automatically uncheck the other items.
+            // Only check the active item; SetChecked(false) can also select an exclusive item.
+            menu.FindItem(ComputerDelayMs == 450 ? Resource.Id.SpeedFast :
+                ComputerDelayMs == 1500 ? Resource.Id.SpeedSlow : Resource.Id.SpeedNormal)?.SetChecked(true);
             menu.FindItem(Resource.Id.HighlightMoves)?.SetChecked(showComputerHighlight);
-            menu.FindItem(Resource.Id.ModeClassic)?.SetChecked(!reverseScoring);
-            menu.FindItem(Resource.Id.ModeReverse)?.SetChecked(reverseScoring);
+            menu.FindItem(reverseScoring ? Resource.Id.ModeReverse : Resource.Id.ModeClassic)?.SetChecked(true);
             return base.OnPrepareOptionsMenu(menu);
         }
 
