@@ -1479,9 +1479,9 @@ namespace Dominos
                     leftDouble, rightDouble, topDouble, bottomDouble, topPlayed, bottomPlayed, LeftCheck, RightCheck);
                 Award(player, points);
                 lastAction = (player ? "You played " : "Computer played ") + domino.Replace('|', '-') + " (+" + points + ", ends " + exposed + ")";
-                // In Reverse, crossing the losing threshold ends the match immediately,
+                // Reaching the target ends the match immediately in either mode,
                 // even when the scoring tile also empties a hand.
-                if (reverseScoring && DominoRules.MatchWinner(MyScore, CompScore, TargetScore, true) >= 0)
+                if (DominoRules.MatchWinner(MyScore, CompScore, TargetScore, reverseScoring) >= 0)
                     FinishGameIfNeeded();
                 else if (MyHand.Count == 0 || ComputerHand.Count == 0) FinishRound(false);
                 else FinishGameIfNeeded();
